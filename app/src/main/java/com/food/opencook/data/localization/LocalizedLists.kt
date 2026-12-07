@@ -124,7 +124,11 @@ class LocalizedLists @Inject constructor(
             // stay in the active content language — they seed a new household's pantry rows.
             pantry = res.getStringArray(R.array.pantry_defaults).toList(),
         )
-        IngredientLineParser.setUnits(unionFolded(R.array.ingredient_units).toSet())
+        IngredientLineParser.setUnits(
+            unionFolded(R.array.ingredient_units).toSet(),
+            // The editor's autocomplete shows the words as this language writes them.
+            res.getStringArray(R.array.ingredient_units).toList(),
+        )
         // Main-protein keywords for meal-planner variety. Fixed canonical group keys (also shown
         // in the reason), translated keyword lists unioned across languages — priority order kept.
         ProteinGroups.setGroups(

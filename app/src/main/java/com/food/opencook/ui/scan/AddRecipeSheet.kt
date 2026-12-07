@@ -32,10 +32,12 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.PhotoCamera
@@ -46,6 +48,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -69,6 +72,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.food.opencook.R
+import com.food.opencook.data.recipeimport.TextRecipeDraft
+import com.food.opencook.data.recipeimport.TextRecipeParser
+import com.food.opencook.data.remote.dto.RecipeDto
 import com.food.opencook.ui.LocalSnackbarHostState
 import com.food.opencook.ui.recipeimport.ImportState
 import com.food.opencook.ui.recipeimport.ImportViewModel
@@ -76,7 +82,7 @@ import com.food.opencook.ui.theme.Spacing
 
 /**
  * "Add recipe" as a sheet over the recipe list — the "New" sheet of Google Drive rather
- * than a screen of its own. Five equal tiles, so the way you use most (often the web) is
+ * than a screen of its own. Six equal tiles, so the way you use most (often the web) is
  * as easy to spot as the photo one.
  *
  * Photo and gallery need the server's AI. Instead of a hint card on top they carry their
@@ -105,7 +111,7 @@ fun AddRecipeSheet(
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scanViewModel.startScanFromUri(uri) {}
     }
-    // A schema.org .json or a .zip bundle (recipes.json + images/).
+    // A schema.org .json, a .zip bundle (recipes.json + images/), or a Good Recipes .xml backup.
     val fileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) importViewModel.importFromUri(uri, limit = null)
     }
@@ -142,6 +148,19 @@ fun AddRecipeSheet(
 
     val state by scanViewModel.uiState.collectAsStateWithLifecycle()
     var explainNoServer by remember { mutableStateOf(false) }
+    // "Из текста": the recipe is pasted here, parsed, and handed to the review editor.
+    var showTextImport by remember { mutableStateOf(false) }
+    if (showTextImport) {
+        TextRecipeDialog(
+            onDismiss = { showTextImport = false },
+            onParsed = { dto ->
+                TextRecipeDraft.put(dto)
+                showTextImport = false
+                onDismiss()
+                onCreateManually()
+            },
+        )
+    }
     LaunchedEffect(state.serverConfigured) {
         if (state.serverConfigured && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -179,7 +198,19 @@ fun AddRecipeSheet(
                 AddTile(Icons.Outlined.EditNote, stringResource(R.string.scan_manual)) { onDismiss(); onCreateManually() }
                 AddTile(Icons.Outlined.FileOpen, stringResource(R.string.import_from_file), enabled = !importing) {
                     onDismiss()
-                    fileLauncher.launch(arrayOf("application/json", "application/zip", "text/plain", "*/*"))
+                    fileLauncher.launch(
+                        arrayOf(
+                            "application/json",
+                            "application/xml",
+                            "text/xml",
+                            "application/zip",
+                            "text/plain",
+                            "*/*",
+                        ),
+                    )
+                }
+                AddTile(Icons.Outlined.ContentPaste, stringResource(R.string.scan_import_text)) {
+                    showTextImport = true
                 }
             }
             Spacer(Modifier.height(Spacing.lg))
@@ -268,4 +299,54 @@ private fun RowScope.AddTile(
             )
         }
     }
+}
+
+/**
+ * Paste-a-recipe dialog: the text is parsed by [TextRecipeParser] and, when a title plus
+ * ingredients or steps were found, handed to the review editor as a pre-filled draft.
+ */
+@Composable
+private fun TextRecipeDialog(onDismiss: () -> Unit, onParsed: (RecipeDto) -> Unit) {
+    var text by remember { mutableStateOf("") }
+    var failed by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.import_text_title)) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = {
+                        text = it
+                        failed = false
+                    },
+                    placeholder = { Text(stringResource(R.string.import_text_hint)) },
+                    minLines = 6,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 160.dp, max = 360.dp),
+                )
+                if (failed) {
+                    Text(
+                        stringResource(R.string.import_text_not_recognized),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = Spacing.sm),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = text.isNotBlank(),
+                onClick = {
+                    val dto = runCatching { TextRecipeParser.parse(text) }.getOrNull()
+                    if (dto == null) failed = true else onParsed(dto)
+                },
+            ) { Text(stringResource(R.string.import_text_action)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.processing_cancel)) }
+        },
+    )
 }

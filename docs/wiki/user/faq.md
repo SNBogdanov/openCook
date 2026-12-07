@@ -59,6 +59,6 @@ server, or a family phone that has the app open). See
 Android 11 (API 30) or newer.
 
 ### What languages does it support?
-The interface, the recipe AI and the shopping-list grouping ship in English, German, French, Spanish and Arabic.
+The interface, the recipe AI and the shopping-list grouping ship in English, German, French, Spanish, Arabic and Russian.
 The recipe format itself is language-neutral, and anything a translation leaves out falls back to
 English — see [Adding a language](../developer/translating.md) if you want to add yours.

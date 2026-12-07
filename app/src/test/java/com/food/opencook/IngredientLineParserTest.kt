@@ -153,4 +153,74 @@ class IngredientLineParserTest {
             IngredientLineParser.setUnits(units)
         }
     }
+
+    /**
+     * Russian notes and sites put the amount behind the name ("Творог, 350 г"). Both shapes
+     * are read: behind an explicit separator, and behind a plain space when a known unit
+     * follows the number.
+     */
+    @Test fun trailingAmountBehindTheName() {
+        IngredientLineParser.setUnits(setOf("г", "штуки", "столовых ложек", "шт"))
+        try {
+            p("Творог, 350 г").let {
+                assertEquals(350.0, it.quantity!!, 1e-9)
+                assertEquals("г", it.unit)
+                assertEquals("Творог", it.name)
+            }
+            p("Куриное яйцо, 2 штуки").let {
+                assertEquals(2.0, it.quantity!!, 1e-9)
+                assertEquals("штуки", it.unit)
+                assertEquals("Куриное яйцо", it.name)
+            }
+            p("Пшеничная мука, 6 столовых ложек").let {
+                assertEquals(6.0, it.quantity!!, 1e-9)
+                assertEquals("столовых ложек", it.unit)
+                assertEquals("Пшеничная мука", it.name)
+            }
+            p("Курица 350 г").let {
+                assertEquals(350.0, it.quantity!!, 1e-9)
+                assertEquals("г", it.unit)
+                assertEquals("Курица", it.name)
+            }
+            // A bare number is an amount only behind an explicit separator.
+            assertEquals(2.0, p("Яйцо, 2").quantity!!, 1e-9)
+            assertEquals("Яйцо", p("Яйцо, 2").name)
+            assertNull(p("Яйцо 2").quantity)
+            assertEquals("Яйцо 2", p("Яйцо 2").name)
+        } finally {
+            IngredientLineParser.setUnits(units)
+        }
+    }
+
+    /** Percentages and names that merely contain digits must stay whole names. */
+    @Test fun trailingNumbersThatAreNotAmounts() {
+        assertNull(p("Сыр 50%").quantity)
+        assertEquals("Сыр 50%", p("Сыр 50%").name)
+        assertNull(p("Молоко 3,2 %").quantity)
+        assertEquals("Молоко 3,2 %", p("Молоко 3,2 %").name)
+    }
+
+    /** The editor's unit autocomplete: "ч" → spoons, "ст" → spoons and glass. */
+    @Test fun unitSuggestionsFollowTypedLetters() {
+        val originalUnits = IngredientLineParser.activeUnits
+        val originalSuggestions = IngredientLineParser.activeUnitSuggestions
+        try {
+            IngredientLineParser.setUnits(
+                setOf("ч. л.", "чайная ложка", "ст. л.", "столовая ложка", "стакан", "г"),
+                listOf("ч. л.", "чайная ложка", "ст. л.", "столовая ложка", "стакан", "г"),
+            )
+            assertEquals(listOf("ч. л.", "чайная ложка"), IngredientLineParser.suggestUnits("ч"))
+            assertEquals(listOf("ч. л.", "чайная ложка"), IngredientLineParser.suggestUnits(" Ч "))
+            assertEquals(
+                listOf("ст. л.", "стакан", "столовая ложка"),
+                IngredientLineParser.suggestUnits("ст"),
+            )
+            // A complete entry is not offered back, and a blank query opens no menu.
+            assertEquals(emptyList<String>(), IngredientLineParser.suggestUnits("г"))
+            assertEquals(emptyList<String>(), IngredientLineParser.suggestUnits(""))
+            assertEquals(emptyList<String>(), IngredientLineParser.suggestUnits("xyz"))
+        } finally {
+            IngredientLineParser.setUnits(originalUnits, originalSuggestions)
+        }
+    }
 }

@@ -82,7 +82,7 @@ object DurationFormat {
     private fun wordRegex(words: List<String>): Regex = Regex(
         words.filter { it.isNotBlank() }
             .sortedByDescending { it.length }
-            .joinToString("|", prefix = """(\d+)[\s\u00A0\u202F]*(?:""", postfix = ")") { Regex.escape(it) },
+            .joinToString("|", prefix = """(\d+(?:[.,]\d+)?)[\s\u00A0\u202F]*(?:""", postfix = ")") { Regex.escape(it) },
         RegexOption.IGNORE_CASE,
     )
 
@@ -166,9 +166,10 @@ object DurationFormat {
         val trimmed = TextFold.digits(text?.trim().orEmpty())
         if (trimmed.isEmpty()) return null
         if (ISO.matches(trimmed)) return trimmed.uppercase()
-        val h = hours.find(trimmed)?.groupValues?.get(1)?.toIntOrNull() ?: 0
-        val m = minutes.find(trimmed)?.groupValues?.get(1)?.toIntOrNull() ?: 0
-        val total = h * 60 + m
+        fun value(s: String?): Double = s?.replace(',', '.')?.toDoubleOrNull() ?: 0.0
+        val h = value(hours.find(trimmed)?.groupValues?.get(1))
+        val m = value(minutes.find(trimmed)?.groupValues?.get(1))
+        val total = kotlin.math.round(h * 60 + m).toInt()
         return if (total > 0) "PT${total}M" else trimmed
     }
 }

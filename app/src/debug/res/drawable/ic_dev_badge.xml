@@ -18,7 +18,7 @@
   -->
 
 <!--
-  DEV badge overlaid on the launcher icon for the debug (.dev) build only.
+  DEV badge overlaid on the launcher icon for the debug build only.
   A full-width black band across the lower third (spans edge to edge; the adaptive mask
   trims the corners to the icon shape) with small white "DEV" lettering (stroked block
   letters, since VectorDrawable has no text element), centred in the band.

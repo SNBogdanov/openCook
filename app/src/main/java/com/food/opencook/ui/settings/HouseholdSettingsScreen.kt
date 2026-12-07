@@ -202,6 +202,7 @@ fun contentLanguageLabel(code: String?): String = when (code) {
     "fr" -> stringResource(R.string.lang_french)
     "es" -> stringResource(R.string.lang_spanish)
     "ar" -> stringResource(R.string.lang_arabic)
+    "ru" -> stringResource(R.string.lang_russian)
     else -> code.uppercase()
 }
 

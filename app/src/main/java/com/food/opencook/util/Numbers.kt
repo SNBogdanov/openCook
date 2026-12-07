@@ -21,6 +21,7 @@ package com.food.opencook.util
 import android.content.Context
 import androidx.annotation.StringRes
 import com.food.opencook.R
+import com.food.opencook.data.recipeimport.IngredientLineParser
 
 /** Helpers for the structured numeric quantities/servings. */
 object Numbers {
@@ -41,11 +42,37 @@ object Numbers {
             .joinToString(" ")
 
     /**
+     * Display line for an ingredient scaled by [factor], for lists that may still hold the
+     * amount inside a free-text name ("Творог, 350 г", "350 г творога") instead of the
+     * structured [quantity]/[unit] — older, hand-typed and pasted rows look like that, and a
+     * plain [scaleQuantity] on them does nothing. The amount is read out of the name, scaled
+     * and written back in the same order; a row without any readable amount stays as it is.
+     */
+    fun displayIngredientScaled(quantity: Double?, unit: String?, name: String, factor: Double): String {
+        if (quantity != null) return displayIngredient(scaleQuantity(quantity, factor), unit, name)
+        if (factor == 1.0) return displayIngredient(null, null, name)
+        val parsed = IngredientLineParser.parseLine(name)
+        val base = parsed.quantity ?: return name
+        val amount = listOfNotNull(
+            formatQuantity(scaleQuantity(base, factor)),
+            parsed.unit?.takeIf { it.isNotBlank() },
+        ).joinToString(" ")
+        // Trailing form keeps its name first ("Творог, 700 г"); a leading one stays leading.
+        val trimmed = name.trim()
+        val trailing = trimmed.startsWith(parsed.name, ignoreCase = true) &&
+            !trimmed.endsWith(parsed.name, ignoreCase = true)
+        return if (trailing) "${parsed.name}, $amount" else "$amount ${parsed.name}"
+    }
+
+    /**
      * Factor to scale a recipe made for [servings] up/down to [target] people.
      * 1.0 (no scaling) when servings is unknown/zero — we never guess a baseline.
      */
-    fun scaleFor(servings: Int?, target: Int): Double =
-        if (servings != null && servings > 0 && target > 0) target.toDouble() / servings else 1.0
+    fun scaleFor(servings: Int?, target: Int): Double = scaleFor(servings, target.toDouble())
+
+    /** [scaleFor] for a fractional target (the portions stepper moves in quarter steps). */
+    fun scaleFor(servings: Int?, target: Double): Double =
+        if (servings != null && servings > 0 && target > 0) target / servings else 1.0
 
     /** Scale a quantity by [factor], rounded to 2 decimals. Null (unquantified, e.g. salt) stays null. */
     fun scaleQuantity(quantity: Double?, factor: Double): Double? =

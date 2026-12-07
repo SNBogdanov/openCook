@@ -123,11 +123,13 @@ class RecipeDetailViewModel @Inject constructor(
         mealPlanRepository.observeCookedCount(recipeId)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
-    /** Target portions for the scaling stepper; null = show the recipe's own servings. */
-    private val _targetServings = MutableStateFlow<Int?>(null)
-    val targetServings: StateFlow<Int?> = _targetServings.asStateFlow()
+    /** Target portions for the scaling stepper; null = show the recipe's own servings.
+     *  Fractional, because a recipe without a known yield is anchored at 1 portion and is
+     *  scaled in quarter steps (1 → 1.25 → 1.5 → 1.75 → 2 …). */
+    private val _targetServings = MutableStateFlow<Double?>(null)
+    val targetServings: StateFlow<Double?> = _targetServings.asStateFlow()
 
-    fun setServings(value: Int) { _targetServings.value = value.coerceAtLeast(1) }
+    fun setServings(value: Double) { _targetServings.value = value.coerceAtLeast(MIN_PORTIONS) }
 
     /** This device's own "liked" state for the heart toggle. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -403,5 +405,8 @@ class RecipeDetailViewModel @Inject constructor(
     companion object {
         /** Key for the "what's planned where" map — a plan cell is a day *and* a meal. */
         fun cellKey(date: String, slot: String) = "$date|$slot"
+
+        /** Smallest target the portions stepper allows (a quarter of the fallback yield). */
+        const val MIN_PORTIONS = 0.25
     }
 }

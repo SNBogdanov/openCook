@@ -122,6 +122,15 @@ class RecipeSearchFilterTest {
         assertFalse(matches(item, query = "marsala", filters = RecipeFilters(tags = setOf("batch"))))
     }
 
+    /** Every language is matched the same way: a lower-case query finds a capitalized name. */
+    @Test
+    fun searchIsCaseInsensitiveForCyrillic() {
+        assertTrue(matches(recipe(name = "Бублики"), query = "бублики"))
+        assertTrue(matches(recipe(name = "бублики"), query = "БУБЛИКИ"))
+        assertTrue(matches(recipe(name = "Бублики"), query = "убл"))
+        assertTrue(matches(recipe(name = "Бублики", ingredients = listOf("Мука")), query = "мука"))
+    }
+
     // --- cooking status (single-select group) ---
 
     @Test

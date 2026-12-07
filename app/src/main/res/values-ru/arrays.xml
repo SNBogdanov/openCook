@@ -1,0 +1,286 @@
+<!--
+  ~  openCook
+  ~  Copyright (C) 2026 olie.xdev <olie.xdeveloper@googlemail.com>
+  ~
+  ~  This program is free software: you can redistribute it and/or modify
+  ~  it under the terms of the GNU General Public License as published by
+  ~  the Free Software Foundation, either version 3 of the License, or
+  ~  (at your option) any later version.
+  ~
+  ~  This program is distributed in the hope that it will be useful,
+  ~  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~  GNU General Public License for more details.
+  ~
+  ~  You should have received a copy of the GNU General Public License
+  ~  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!-- These are *vocabulary* lists, not positional arrays: each language names as many words as
+     it needs, and they are unioned across languages at runtime. InconsistentArrays compares
+     item counts between locales, which is meaningless here. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="InconsistentArrays,Typos">
+    <!-- Russian grocery-aisle keyword lists (substring match, lower-case; aisle order is fixed
+         in code, first match wins). Russian nouns inflect, so most entries are stems
+         ("помидор" also meets "помидоры"/"помидоров"). Multi-word entries are quoted; where a
+         stem would swallow another product the full words are listed instead ("масло" is not
+         "масл", which would claim "маслины"). "фасол" sits under produce so beans are not
+         swallowed by "соль"; "ириск" under snacks so toffees are not swallowed by "рис". -->
+    <string-array name="grocery_kw_household">
+        <item>"средство для мытья посуды"</item><item>"моющее средство"</item><item>"стиральный порошок"</item><item>"стиральный гель"</item><item>"кондиционер для белья"</item><item>"ополаскиватель для белья"</item><item>отбеливатель</item><item>"чистящее средство"</item><item>чистящ</item><item>"туалетная бумага"</item><item>"бумажное полотенце"</item><item>"бумажные полотенца"</item><item>салфетк</item><item>"мусорные пакеты"</item><item>"пакет для мусора"</item><item>"пакеты для мусора"</item><item>"пищевая плёнка"</item><item>"пищевая пленка"</item><item>"алюминиевая фольга"</item><item>фольг</item><item>пергамент</item><item>"пакет для заморозки"</item><item>"пакеты для заморозки"</item><item>"зубная паста"</item><item>"зубная щётка"</item><item>"зубная щетка"</item><item>"зубная нить"</item><item>шампун</item><item>"бальзам для волос"</item><item>"гель для душа"</item><item>мыло</item><item>дезодорант</item><item>бритв</item><item>подгузник</item><item>памперс</item><item>"ватные диски"</item><item>"ватные палочки"</item><item>прокладк</item><item>тампон</item><item>"влажные салфетки"</item><item>"туалетное мыло"</item><item>"средство для мытья"</item>
+    </string-array>
+    <string-array name="grocery_kw_pets">
+        <item>"корм для кошек"</item><item>"корм для собак"</item><item>"корм для животных"</item><item>"сухой корм"</item><item>"влажный корм"</item><item>"кошачий корм"</item><item>"собачий корм"</item><item>"наполнитель для кошачьего туалета"</item><item>"кошачий наполнитель"</item><item>"лакомство для кошек"</item><item>"лакомство для собак"</item><item>"лакомства для кошек"</item><item>"лакомства для собак"</item>
+    </string-array>
+    <string-array name="grocery_kw_snacks">
+        <item>чипс</item><item>сухарик</item><item>крекер</item><item>печень</item><item>конфет</item><item>мармелад</item><item>попкорн</item><item>"воздушная кукуруза"</item><item>батончик</item><item>"шоколадный батончик"</item><item>пряник</item><item>вафл</item><item>ириск</item><item>карамел</item><item>зефир</item><item>пастил</item><item>халв</item><item>драже</item><item>жвачк</item>
+    </string-array>
+    <string-array name="grocery_kw_frozen">
+        <item>заморожен</item><item>мороженое</item><item>"мороженое эскимо"</item><item>эскимо</item><item>пельмен</item><item>вареник</item><item>наггетс</item><item>морозил</item>
+    </string-array>
+    <string-array name="grocery_kw_meat_fish">
+        <item>куриц</item><item>курин</item><item>цыплён</item><item>цыплен</item><item>индейк</item><item>индюш</item><item>говядин</item><item>говяж</item><item>свинин</item><item>свин</item><item>баранин</item><item>ягнятин</item><item>ягнён</item><item>ягнен</item><item>телятин</item><item>мясо</item><item>мясн</item><item>бекон</item><item>ветчин</item><item>колбас</item><item>сосиск</item><item>сардельк</item><item>салями</item><item>фарш</item><item>стейк</item><item>бифштекс</item><item>ростбиф</item><item>окорок</item><item>грудинк</item><item>корейк</item><item>буженин</item><item>карбонад</item><item>рыб</item><item>лосос</item><item>сёмг</item><item>семг</item><item>форел</item><item>тунец</item><item>тунц</item><item>сельд</item><item>скумбр</item><item>минтай</item><item>треск</item><item>хек</item><item>камбал</item><item>сайд</item><item>мойв</item><item>кильк</item><item>креветк</item><item>краб</item><item>мидии</item><item>мидий</item><item>кальмар</item><item>осьминог</item><item>морепродукт</item><item>икр</item>
+    </string-array>
+    <string-array name="grocery_kw_produce">
+        <item>помидор</item><item>томат</item><item>болгарск</item><item>"сладкий перец"</item><item>чили</item><item>халапень</item><item>лук</item><item>"зелёный лук"</item><item>"зеленый лук"</item><item>"лук-порей"</item><item>порей</item><item>шалот</item><item>чеснок</item><item>чесноч</item><item>морков</item><item>картоф</item><item>картошк</item><item>салат</item><item>огурц</item><item>кабач</item><item>цукини</item><item>баклажан</item><item>брокколи</item><item>капуст</item><item>пекинск</item><item>шпинат</item><item>щавел</item><item>редис</item><item>редьк</item><item>свекл</item><item>свёкл</item><item>тыкв</item><item>кукуруз</item><item>горош</item><item>горох</item><item>фасол</item><item>боб</item><item>спарж</item><item>артишок</item><item>сельдерей</item><item>пастернак</item><item>топинамбур</item><item>имбир</item><item>гриб</item><item>шампиньон</item><item>вешенк</item><item>опят</item><item>яблок</item><item>яблоч</item><item>банан</item><item>груш</item><item>слив</item><item>вишн</item><item>черешн</item><item>персик</item><item>абрикос</item><item>виноград</item><item>апельсин</item><item>мандарин</item><item>лимон</item><item>лайм</item><item>грейпфрут</item><item>киви</item><item>манго</item><item>авокадо</item><item>арбуз</item><item>дын</item><item>клубник</item><item>земляник</item><item>малин</item><item>смородин</item><item>черник</item><item>голубик</item><item>клюкв</item><item>брусник</item><item>облепих</item><item>гранат</item><item>хурм</item><item>айв</item><item>инжир</item><item>финик</item><item>петрушк</item><item>укроп</item><item>базилик</item><item>кинз</item><item>мята</item><item>мелисс</item><item>розмарин</item><item>тимьян</item><item>чабрец</item><item>орегано</item><item>эстрагон</item><item>тархун</item><item>зелень</item><item>овощ</item><item>фрукт</item><item>ягод</item>
+    </string-array>
+    <string-array name="grocery_kw_bakery">
+        <item>хлеб</item><item>булк</item><item>батон</item><item>багет</item><item>тост</item><item>лаваш</item><item>питт</item><item>круассан</item><item>бублик</item><item>баранк</item><item>сухар</item><item>бисквит</item><item>пирог</item><item>пирожк</item><item>торт</item><item>выпечк</item><item>тесто</item>
+    </string-array>
+    <string-array name="grocery_kw_drinks">
+        <item>вода</item><item>воды</item><item>минеральн</item><item>сок</item><item>соки</item><item>кофе</item><item>чай</item><item>кола</item><item>лимонад</item><item>пиво</item><item>вино</item><item>сидр</item><item>квас</item><item>компот</item><item>морс</item><item>смузи</item><item>энергетик</item><item>тоник</item><item>водка</item>
+    </string-array>
+    <string-array name="grocery_kw_spices">
+        <item>соль</item><item>перец</item><item>паприк</item><item>карри</item><item>кумин</item><item>зир</item><item>кориандр</item><item>кориц</item><item>мускат</item><item>орегано</item><item>тимьян</item><item>розмарин</item><item>лавров</item><item>лаврушк</item><item>гвоздик</item><item>куркум</item><item>кардамон</item><item>анис</item><item>бадьян</item><item>тмин</item><item>шафран</item><item>"хмели-сунели"</item><item>приправ</item><item>специ</item><item>соус</item><item>"соевый соус"</item><item>уксус</item><item>горчиц</item><item>кетчуп</item><item>майонез</item><item>бульон</item><item>"бульонный кубик"</item><item>"кубик бульона"</item><item>"томатная паста"</item><item>ванил</item><item>"ванильный сахар"</item><item>масло</item><item>масла</item><item>маслом</item><item>масле</item><item>"оливковое масло"</item><item>"растительное масло"</item><item>"подсолнечное масло"</item><item>заправк</item>
+    </string-array>
+    <string-array name="grocery_kw_pantry">
+        <item>макарон</item><item>спагетти</item><item>паст</item><item>лапш</item><item>вермишел</item><item>рис</item><item>мука</item><item>муки</item><item>сахар</item><item>крупа</item><item>гречк</item><item>гречнев</item><item>пшено</item><item>пшёнк</item><item>пшенк</item><item>перловк</item><item>овсянк</item><item>овсян</item><item>геркулес</item><item>хлопья</item><item>мюсли</item><item>каша</item><item>чечевиц</item><item>нут</item><item>кускус</item><item>булгур</item><item>киноа</item><item>полба</item><item>консерв</item><item>"кокосовое молоко"</item><item>"кокосовая стружка"</item><item>разрыхлител</item><item>дрожж</item><item>мёд</item><item>мед</item><item>варенье</item><item>джем</item><item>повидло</item><item>шоколад</item><item>какао</item><item>полент</item><item>манк</item><item>крахмал</item><item>желатин</item><item>орех</item><item>орешк</item><item>миндал</item><item>фундук</item><item>кешью</item><item>фисташк</item><item>кунжут</item><item>изюм</item><item>курага</item><item>чернослив</item><item>цукат</item><item>маслин</item><item>оливк</item><item>солень</item><item>маринад</item>
+    </string-array>
+    <string-array name="grocery_kw_dairy">
+        <item>молок</item><item>молоч</item><item>сливк</item><item>сметан</item><item>кефир</item><item>ряженк</item><item>простокваш</item><item>йогурт</item><item>творог</item><item>творож</item><item>сыр</item><item>сыра</item><item>сыром</item><item>сырн</item><item>сырок</item><item>брынз</item><item>моцарелл</item><item>пармезан</item><item>фета</item><item>"сливочное масло"</item><item>"масло сливочное"</item><item>маргарин</item><item>яйц</item><item>яиц</item><item>яичн</item>
+    </string-array>
+
+    <!-- Background staples the meal-planner excludes from the reuse score. -->
+    <string-array name="ingredient_staples">
+        <item>соль</item><item>"соль и перец"</item><item>перец</item><item>"чёрный перец"</item><item>"черный перец"</item><item>"белый перец"</item>
+        <item>масло</item><item>"оливковое масло"</item><item>"растительное масло"</item><item>"подсолнечное масло"</item><item>вода</item><item>уксус</item><item>сахар</item><item>мука</item>
+        <item>бульон</item><item>"овощной бульон"</item><item>"куриный бульон"</item><item>"бульонный кубик"</item><item>горчица</item>
+        <item>"томатная паста"</item><item>"соевый соус"</item><item>паприка</item><item>"мускатный орех"</item><item>мёд</item><item>мед</item>
+        <item>разрыхлитель</item><item>"ванильный сахар"</item><item>"сухие дрожжи"</item><item>дрожжи</item><item>сода</item>
+    </string-array>
+
+    <!-- Staples seeded into a new household's pantry (display spelling). -->
+    <string-array name="pantry_defaults">
+        <item>Соль</item><item>Перец</item><item>Оливковое масло</item><item>Сливочное масло</item><item>Уксус</item>
+        <item>Сахар</item><item>Мука</item><item>Овощной бульон</item><item>Бульонный кубик</item><item>Горчица</item>
+        <item>Томатная паста</item><item>Соевый соус</item><item>Паприка</item><item>Мускатный орех</item><item>Мёд</item>
+        <item>Разрыхлитель</item><item>Ванильный сахар</item><item>Сухие дрожжи</item>
+    </string-array>
+
+    <!-- Recognized measuring units (kept verbatim; never converted). Metric is universal;
+         Russian recipes also use spoons and glasses, listed with their common abbreviations. -->
+    <string-array name="ingredient_units">
+        <item>г</item><item>кг</item><item>мг</item><item>л</item><item>мл</item><item>кл</item><item>дл</item>
+        <item>литр</item><item>литров</item><item>литра</item><item>грамм</item><item>граммов</item><item>грамма</item><item>гр</item><item>килограмм</item><item>килограммов</item>
+        <item>"ст. л."</item><item>"ст.л."</item><item>"ст л"</item><item>"столовая ложка"</item><item>"столовые ложки"</item><item>"столовых ложек"</item>
+        <item>"ч. л."</item><item>"ч.л."</item><item>"ч л"</item><item>"чайная ложка"</item><item>"чайные ложки"</item><item>"чайных ложек"</item>
+        <item>стакан</item><item>стакана</item><item>стаканов</item><item>шт</item><item>штук</item><item>штука</item><item>штуки</item>
+        <item>зубчик</item><item>зубчика</item><item>зубчиков</item><item>щепотка</item><item>щепотки</item><item>щепоток</item>
+        <item>банка</item><item>банки</item><item>банок</item><item>ломтик</item><item>ломтика</item><item>ломтиков</item>
+        <item>кусок</item><item>куска</item><item>кусков</item><item>пучок</item><item>пучка</item><item>пучков</item>
+        <item>упаковка</item><item>упаковки</item><item>упаковок</item><item>пакет</item><item>пакета</item><item>пакетов</item>
+        <item>горсть</item><item>горсти</item><item>горстей</item><item>капля</item><item>капли</item><item>капель</item>
+        <item>долька</item><item>дольки</item><item>долек</item><item>порция</item><item>порции</item><item>порций</item>
+    </string-array>
+
+    <!-- Main-protein keywords for the meal-planner variety scoring (substring match, lower-case).
+         Grouped by a fixed canonical key; only the keywords are translated per language. -->
+    <string-array name="protein_kw_poultry">
+        <item>куриц</item><item>курин</item><item>цыплён</item><item>цыплен</item><item>индейк</item><item>индюш</item><item>утк</item><item>утин</item><item>гус</item><item>перепел</item>
+    </string-array>
+    <string-array name="protein_kw_fish">
+        <item>рыб</item><item>лосос</item><item>сёмг</item><item>семг</item><item>форел</item><item>тунец</item><item>тунц</item><item>сельд</item><item>скумбр</item><item>минтай</item><item>треск</item><item>хек</item><item>камбал</item><item>сайд</item><item>мойв</item><item>кильк</item><item>креветк</item><item>краб</item><item>мидии</item><item>мидий</item><item>кальмар</item><item>осьминог</item><item>морепродукт</item>
+    </string-array>
+    <string-array name="protein_kw_mince">
+        <item>фарш</item><item>котлетн</item>
+    </string-array>
+    <string-array name="protein_kw_pork">
+        <item>свинин</item><item>свин</item><item>бекон</item><item>ветчин</item><item>колбас</item><item>сосиск</item><item>сардельк</item><item>салями</item><item>окорок</item><item>грудинк</item><item>корейк</item><item>буженин</item><item>карбонад</item>
+    </string-array>
+    <string-array name="protein_kw_beef">
+        <item>говядин</item><item>говяж</item><item>телятин</item><item>стейк</item><item>бифштекс</item><item>ростбиф</item>
+    </string-array>
+    <string-array name="protein_kw_lamb">
+        <item>баранин</item><item>ягнятин</item><item>ягнён</item><item>ягнен</item>
+    </string-array>
+    <string-array name="protein_kw_plant">
+        <item>тофу</item><item>темпе</item><item>сейтан</item><item>"соевое мясо"</item><item>"соевый фарш"</item>
+    </string-array>
+
+    <!-- Legacy/import category words → the fixed category keys (exact match, lower-case).
+         The keys themselves ("pasta", "meat", …) always match and need no entry here; add only
+         the words your language uses when a recipe was imported or written by hand. -->
+    <string-array name="cat_alias_pasta">
+        <item>макароны</item><item>паста</item><item>лапша</item><item>спагетти</item><item>вермишель</item>
+    </string-array>
+    <string-array name="cat_alias_meat">
+        <item>мясо</item><item>мясные блюда</item><item>птица</item><item>мясо птицы</item>
+    </string-array>
+    <string-array name="cat_alias_fish">
+        <item>рыба</item><item>рыбные блюда</item><item>морепродукты</item>
+    </string-array>
+    <string-array name="cat_alias_soup">
+        <item>суп</item><item>супы</item><item>похлёбка</item><item>похлебка</item><item>борщ</item><item>щи</item><item>рагу</item>
+    </string-array>
+    <string-array name="cat_alias_vegetarian">
+        <item>вегетарианское</item><item>вегетарианские блюда</item><item>веганское</item><item>вегетарианский</item>
+    </string-array>
+    <string-array name="cat_alias_salad">
+        <item>салат</item><item>салаты</item>
+    </string-array>
+    <string-array name="cat_alias_dessert">
+        <item>десерт</item><item>десерты</item><item>сладкое</item><item>выпечка</item><item>торты</item>
+    </string-array>
+    <string-array name="cat_alias_other">
+        <item>прочее</item><item>разное</item><item>другое</item>
+    </string-array>
+
+    <!-- Legacy/import meal words → the fixed meal-type keys (exact match, lower-case).
+         The keys themselves ("breakfast", "lunch", "snack", "dinner") need no entry. -->
+    <string-array name="mealtype_alias_breakfast">
+        <item>завтрак</item><item>утро</item><item>бранч</item>
+    </string-array>
+    <string-array name="mealtype_alias_lunch">
+        <item>обед</item><item>обеденное время</item><item>дневной приём</item>
+    </string-array>
+    <string-array name="mealtype_alias_snack">
+        <item>перекус</item><item>полдник</item><item>чай</item><item>кофе</item>
+    </string-array>
+    <string-array name="mealtype_alias_dinner">
+        <item>ужин</item><item>вечер</item><item>вечерний приём</item>
+    </string-array>
+
+    <!-- Language mechanics for ingredient matching. All four are optional: leave a list out and
+         the English/German fallback applies — nothing breaks, matching is just less precise. -->
+
+    <!-- Measure and vague-amount words that leak into an ingredient *name*. The line parser
+         leaves "де" style prepositions out of Russian, but "2 ст. л. масла" keeps the unit and
+         genitive ending on the name, so units are listed with the "…" forms they appear in. -->
+    <string-array name="ingredient_leading_noise">
+        <item>немного</item><item>немножко</item><item>чуть</item><item>"чуть-чуть"</item><item>несколько</item>
+        <item>около</item><item>примерно</item><item>приблизительно</item><item>"по вкусу"</item>
+        <item>щепотка</item><item>щепотку</item><item>щепотки</item><item>горсть</item><item>горстка</item><item>горстку</item>
+        <item>г</item><item>кг</item><item>мг</item><item>мл</item><item>л</item><item>кл</item><item>дл</item>
+        <item>"ст. л."</item><item>"ст.л."</item><item>"ч. л."</item><item>"ч.л."</item>
+        <item>"столовая ложка"</item><item>"столовые ложки"</item><item>"столовых ложек"</item>
+        <item>"чайная ложка"</item><item>"чайные ложки"</item><item>"чайных ложек"</item>
+        <item>стакан</item><item>стакана</item><item>стаканов</item><item>шт</item><item>штук</item><item>штука</item><item>штуки</item>
+        <item>зубчик</item><item>зубчика</item><item>зубчиков</item><item>ломтик</item><item>ломтика</item>
+        <item>кусок</item><item>куска</item><item>пучок</item><item>пучка</item><item>банка</item><item>банки</item>
+        <item>упаковка</item><item>упаковки</item><item>пакет</item><item>пакета</item><item>капля</item><item>капли</item>
+        <item>долька</item><item>дольки</item>
+    </string-array>
+
+    <!-- Words opening a trailing *use* phrase: "масло для жарки" is still oil. -->
+    <string-array name="ingredient_use_phrases">
+        <item>для</item>
+    </string-array>
+
+    <!-- Suffixes relating a plural to its singular ("помидоры"/"помидор"). Only endings that
+         actually build Russian plurals from the same stem. -->
+    <string-array name="ingredient_plural_suffixes">
+        <item>ы</item><item>и</item><item>а</item><item>я</item><item>ов</item><item>ев</item><item>ей</item>
+    </string-array>
+
+    <!-- Russian puts the head noun last, like German and English ("оливковое масло" → масло),
+         so this list is deliberately empty; genitive modifiers are not connectors here. -->
+    <string-array name="ingredient_head_connectors" />
+
+    <!-- Same-product groups, "|"-separated. Keep short: a wrong entry silently merges
+         two real ingredients. -->
+    <string-array name="ingredient_synonyms">
+        <item>помидор|томат</item>
+        <item>кабачок|цукини</item>
+        <item>свёкла|свекла</item>
+        <item>мёд|мед</item>
+        <item>кинза|кориандр</item>
+        <item>сода|бикарбонат|питьевая сода|пищевая сода</item>
+        <item>крахмал|кукурузный крахмал</item>
+        <item>сгущённое молоко|сгущенное молоко|сгущёнка|сгущенка</item>
+        <item>сахарная пудра|пудра сахарная</item>
+        <item>растительное масло|подсолнечное масло</item>
+        <item>зелёный лук|лук зелёный|зеленый лук|лук зеленый</item>
+    </string-array>
+
+    <!-- "Never the same" pairs, "|"-separated, exactly two per line. These block a staple from
+         swallowing a named variety once head detection generalizes. -->
+    <string-array name="ingredient_distinctions">
+        <item>кокосовое молоко|молоко</item>
+        <item>миндальное молоко|молоко</item>
+        <item>овсяное молоко|молоко</item>
+        <item>соевое молоко|молоко</item>
+        <item>сгущённое молоко|молоко</item>
+        <item>сгущенное молоко|молоко</item>
+        <item>топлёное молоко|молоко</item>
+        <item>коричневый сахар|сахар</item>
+        <item>сахарная пудра|сахар</item>
+        <item>ванильный сахар|сахар</item>
+        <item>кунжутное масло|масло</item>
+        <item>трюфельное масло|масло</item>
+        <item>оливковое масло|масло</item>
+        <item>подсолнечное масло|масло</item>
+        <item>бальзамический уксус|уксус</item>
+        <item>рисовая мука|мука</item>
+        <item>кукурузная мука|мука</item>
+        <item>кайенский перец|перец</item>
+    </string-array>
+
+    <!-- Starting points for the in-app browser, for households cooking in this language.
+         Plain links: tapping one opens that site's own recipe section, the user browses and
+         picks. Keep every entry answering 200, and prefer sites that publish schema.org
+         JSON-LD (that is what the import reads). -->
+    <string-array name="discover_sites">
+        <item>https://povar.ru/recipes/</item>
+        <item>https://www.povarenok.ru/recipes/</item>
+        <item>https://www.eda.ru/recepty</item>
+        <item>https://food.ru/recipes</item>
+        <item>https://say7.info/</item>
+        <item>https://www.russianfood.com/recipes/</item>
+        <item>https://www.gastronom.ru/recipe</item>
+        <item>https://www.iamcook.ru/</item>
+    </string-array>
+
+    <!-- How a site spells its own name: "domain label|display name". Only needed where simple
+         capitalization gets it wrong ("bbcgoodfood" would read "Bbcgoodfood"). Names the
+         browser tile *and* the cookbook an imported recipe is filed under - one list, so the
+         two can never drift apart. Merged across all languages. -->
+    <string-array name="discover_site_names">
+        <item>povar|Povar.ru</item>
+        <item>povarenok|Поварёнок</item>
+        <item>eda|Eda.ru</item>
+        <item>food|Food.ru</item>
+        <item>say7|Say7.info</item>
+        <item>russianfood|RussianFood.com</item>
+        <item>gastronom|Гастроном</item>
+        <item>iamcook|IamCook</item>
+    </string-array>
+
+    <!-- Words that mark an hour / a minute in a typed or imported cooking time
+         ("1 час 10 минут"). Read only, never written: what a duration *reads* as is
+         rendered by the platform (android.icu MeasureFormat, device locale). Merged across all
+         languages, so a German recipe still parses on an English phone. -->
+    <string-array name="duration_hours">
+        <item>час</item>
+        <item>часа</item>
+        <item>часов</item>
+        <item>ч</item>
+        <item>ч.</item>
+    </string-array>
+    <string-array name="duration_minutes">
+        <item>минут</item>
+        <item>минута</item>
+        <item>минуты</item>
+        <item>мин</item>
+        <item>мин.</item>
+    </string-array>
+</resources>

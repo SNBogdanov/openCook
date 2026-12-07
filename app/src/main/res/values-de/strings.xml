@@ -67,6 +67,8 @@
     <string name="review_notes">Notizen</string>
     <string name="review_add_ingredient">Zutat hinzufügen</string>
     <string name="review_add_step">Schritt hinzufügen</string>
+    <string name="review_split_step_here">Hier teilen</string>
+    <string name="review_merge_step_next">Mit dem nächsten zusammenführen</string>
     <string name="review_paste_hint_ingredient">Zutat – oder ganze Liste einfügen</string>
     <string name="review_paste_hint_step">Schritt beschreiben – oder alle Schritte einfügen</string>
     <plurals name="review_pasted_ingredients">
@@ -235,6 +237,11 @@
     <string name="wizard_no_ingredients">Noch keine Zutaten. Tippe „Zutat hinzufügen".</string>
     <string name="wizard_no_steps">Noch keine Schritte. Tippe „Schritt hinzufügen".</string>
     <string name="wizard_summary_servings">%1$s Portionen</string>
+    <plurals name="recipe_portions">
+        <item quantity="one">%1$d Portion</item>
+        <item quantity="other">%1$d Portionen</item>
+    </plurals>
+    <string name="recipe_portions_fraction">%1$s Portionen</string>
     <string name="wizard_summary_no_image">Kein Bild gewählt.</string>
     <string name="wizard_ingredient_qty">Menge</string>
     <string name="wizard_ingredient_unit">Einheit</string>
@@ -578,6 +585,7 @@
     <string name="lang_french">Français</string>
     <string name="lang_spanish">Español</string>
     <string name="lang_arabic">العربية</string>
+    <string name="lang_russian">Русский</string>
 
     <!-- Recipe categories (stored as keys, shown localized) -->
     <string name="cat_pasta">Pasta</string>
@@ -697,4 +705,10 @@
     <string name="about_privacy_subtitle">Kein Konto, keine Cloud, kein Tracking. Der Abgleich bleibt in deinem Netz.</string>
     <string name="about_support">Projekt unterstützen</string>
     <string name="about_support_subtitle">GitHub-Sponsor werden</string>
+    <!-- Rezept als reinen Text einfügen -->
+    <string name="scan_import_text">Aus Text</string>
+    <string name="import_text_title">Rezepttext einfügen</string>
+    <string name="import_text_hint">Titel, Zutaten, Schritte…</string>
+    <string name="import_text_action">Auswerten</string>
+    <string name="import_text_not_recognized">Konnte nicht ausgewertet werden: Titel und mindestens Zutaten oder Schritte nötig.</string>
 </resources>

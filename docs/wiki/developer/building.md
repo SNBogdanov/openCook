@@ -37,7 +37,10 @@ Releases go out via GitHub releases and F-Droid — there is no in-app updater.
    for every release.
 
 2. **Build a signed release APK.** Signing is wired in `app/build.gradle.kts` from a
-   `../openCook.keystore` properties file (or env vars); without it the release build is unsigned.
+   git-ignored `keystore.properties` at the repo root (`storeFile=secrets/opencook-release.jks`,
+   `storePassword`, `keyAlias`, `keyPassword`; same layout as iptvs and tremotesf). Debug builds
+   use the same key when the file is present, so an iteration build installs over the release one.
+   Without it the release build is unsigned.
    ```bash
    ./gradlew assembleRelease   # → app/build/outputs/apk/release/openCook-<versionName>-release.apk
    ```
@@ -77,7 +80,9 @@ Pure vanilla JS, no build step. Load it unpacked from `extension/` in a Chromium
 - **Source comments in English** (product/design docs are German).
 - Add app dependencies via the version catalog, not inline versions.
 - Server config is environment-variable driven (`OPENCOOK_*`) for trivial Docker packaging.
-- App identifiers: package/namespace/applicationId `com.food.opencook`.
+- App identifiers: code package/namespace `com.food.opencook` (upstream, unchanged);
+  `applicationId` `io.github.snbogdanov.opencook` (this fork's install identity, same
+  scheme as iptvs and tremotesf).
 
 ## A note on the shared sync fixture
 

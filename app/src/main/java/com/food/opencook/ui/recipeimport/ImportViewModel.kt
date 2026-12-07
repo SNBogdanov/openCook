@@ -66,10 +66,11 @@ sealed interface ShareImportState {
 }
 
 /**
- * Imports recipes from JSON (a picked file or pasted text). Parsing + saving run off
- * the main thread; each recipe goes through the same [RecipeRepository.saveRecipe] path
- * as AI-extracted ones, so imports sync identically. An optional [limit] caps how many
- * are imported (useful for a quick test of a very large file).
+ * Imports recipes from a picked file: schema.org/openCook JSON, a .zip bundle (recipes.json +
+ * images/), or a Good Recipes XML backup. Parsing + saving run off the main thread; each recipe
+ * goes through the same [RecipeRepository.saveRecipe] path as AI-extracted ones, so imports sync
+ * identically. An optional [limit] caps how many are imported (useful for a quick test of a
+ * very large file).
  */
 @HiltViewModel
 class ImportViewModel @Inject constructor(

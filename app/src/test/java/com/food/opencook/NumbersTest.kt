@@ -18,6 +18,7 @@
 
 package com.food.opencook
 
+import com.food.opencook.data.recipeimport.IngredientLineParser
 import com.food.opencook.util.DurationFormat
 import com.food.opencook.util.Numbers
 import com.food.opencook.util.RecipeCategories
@@ -56,6 +57,9 @@ class NumbersTest {
         assertEquals(0.5, Numbers.scaleFor(servings = 4, target = 2), 0.001)
         assertEquals(1.0, Numbers.scaleFor(servings = null, target = 4), 0.001) // unknown servings → no scaling
         assertEquals(1.0, Numbers.scaleFor(servings = 0, target = 4), 0.001)
+        // A recipe imported without a yield is anchored at 1 and the stepper moves in quarters.
+        assertEquals(1.25, Numbers.scaleFor(servings = 1, target = 1.25), 0.001)
+        assertEquals(1.75, Numbers.scaleFor(servings = 1, target = 1.75), 0.001)
     }
 
     @Test
@@ -63,6 +67,26 @@ class NumbersTest {
         assertEquals(800.0, Numbers.scaleQuantity(400.0, 2.0)!!, 0.001)
         assertEquals(0.33, Numbers.scaleQuantity(1.0, 1.0 / 3.0)!!, 0.001) // rounded to 2 decimals
         assertNull(Numbers.scaleQuantity(null, 2.0)) // unquantified (salt) stays null
+    }
+
+    /**
+     * Hand-typed and pasted rows kept the amount inside the name ("Творог, 350 г"); scaling
+     * them must still work, and the amount must stay where the user wrote it.
+     */
+    @Test
+    fun displayIngredientScaledReadsAmountOutOfLegacyName() {
+        val original = IngredientLineParser.activeUnits
+        try {
+            IngredientLineParser.setUnits(original + setOf("г", "g"))
+            assertEquals("Творог, 700 г", Numbers.displayIngredientScaled(null, null, "Творог, 350 г", 2.0))
+            assertEquals("Flour, 800 g", Numbers.displayIngredientScaled(null, null, "Flour, 400 g", 2.0))
+            assertEquals("200 g Flour", Numbers.displayIngredientScaled(100.0, "g", "Flour", 2.0))
+            // No amount in the text and no scaling: the row is shown exactly as typed.
+            assertEquals("Salz und Pfeffer", Numbers.displayIngredientScaled(null, null, "Salz und Pfeffer", 1.0))
+            assertEquals("Salz und Pfeffer", Numbers.displayIngredientScaled(null, null, "Salz und Pfeffer", 2.0))
+        } finally {
+            IngredientLineParser.setUnits(original)
+        }
     }
 
     /** An import must tell "I don't know this word" from a deliberate "other", so a site's

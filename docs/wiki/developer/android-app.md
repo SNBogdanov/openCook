@@ -1,7 +1,9 @@
 # Android app
 
 Kotlin, Jetpack Compose + Material 3, single-Activity, MVVM/UDF, Room, Hilt. Package root:
-`com.food.opencook`. `minSdk 30`, `targetSdk 36`, Java 17.
+`com.food.opencook` (upstream code package); the app installs as
+`io.github.snbogdanov.opencook` (this fork's `applicationId`, same scheme as iptvs and
+tremotesf). `minSdk 30`, `targetSdk 36`, Java 17.
 
 ## Package layout
 

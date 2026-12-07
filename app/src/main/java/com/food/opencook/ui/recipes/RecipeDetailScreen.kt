@@ -62,7 +62,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Schedule
@@ -588,33 +587,47 @@ private fun ActionButtons(
 
 /** Ingredients with the portions stepper that scales the displayed amounts. */
 @Composable
-private fun IngredientsSection(data: RecipeWithDetails, targetServings: Int?, onServings: (Int) -> Unit) {
+private fun IngredientsSection(data: RecipeWithDetails, targetServings: Double?, onServings: (Double) -> Unit) {
     if (data.ingredients.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         HorizontalDivider()
         Text(stringResource(R.string.review_ingredients), style = MaterialTheme.typography.titleMedium)
 
-        // Portions stepper — scales the displayed amounts (only if servings is known).
-        val baseServings = data.recipe.servings
-        val effectiveServings = targetServings ?: baseServings
-        if (baseServings != null && baseServings > 0 && effectiveServings != null) {
+        // Portions stepper — scales the displayed amounts (only if servings is known). Its
+        // number is the recipe's yield ("4 portions"), never the household's head count: a
+        // cake yields 12 pieces for any number of people at the table. A recipe whose yield is
+        // the fallback 1 (imported without one) moves in quarter steps, i.e. a multiplier
+        // (1 → 1.25 → 1.5 → 1.75 → 2 …); a known yield moves in whole portions.
+        val baseServings = data.recipe.servings?.takeIf { it > 0 }?.toDouble()
+        val effectiveServings = targetServings ?: baseServings ?: 1.0
+        if (baseServings != null) {
+            val step = if (baseServings <= 1.0) 0.25 else 1.0
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { onServings(effectiveServings - 1) }, enabled = effectiveServings > 1) { Text("−") }
-                Text(
-                    "$effectiveServings ${stringResource(R.string.settings_household_size_label)}",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                OutlinedButton(onClick = { onServings(effectiveServings + 1) }) { Text("+") }
+                OutlinedButton(onClick = { onServings(effectiveServings - step) }, enabled = effectiveServings > step) {
+                    Text("−")
+                }
+                Text(portionsLabel(effectiveServings), style = MaterialTheme.typography.titleMedium)
+                OutlinedButton(onClick = { onServings(effectiveServings + step) }) { Text("+") }
             }
         }
-        val factor = Numbers.scaleFor(baseServings, effectiveServings ?: (baseServings ?: 1))
+        val factor = Numbers.scaleFor(data.recipe.servings, effectiveServings)
         data.ingredients.sortedBy { it.position }.forEach { ing ->
-            val q = Numbers.scaleQuantity(ing.quantity, factor)
-            // Larger text: you read ingredients from an arm's length while cooking.
-            Text("• " + Numbers.displayIngredient(q, ing.unit, ing.name), style = MaterialTheme.typography.bodyLarge)
+            // Larger text: you read ingredients from an arm's length while cooking. Rows that
+            // still keep their amount inside the name ("Творог, 350 г") scale too.
+            val line = Numbers.displayIngredientScaled(ing.quantity, ing.unit, ing.name, factor)
+            Text("• $line", style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
+
+/** "4 порции" for whole counts, "1.25 порции" for a fractional multiplier. */
+@Composable
+private fun portionsLabel(value: Double): String =
+    if (value % 1.0 == 0.0) {
+        pluralStringResource(R.plurals.recipe_portions, value.toInt(), value.toInt())
+    } else {
+        stringResource(R.string.recipe_portions_fraction, Numbers.formatQuantity(value).orEmpty())
+    }
 
 /** Numbered preparation steps, set in a comfortable cook-from-screen size. */
 @Composable
@@ -766,7 +779,18 @@ private fun LimitedChips(
 @Composable
 private fun RecipeMeta(data: RecipeWithDetails, cookedCount: Int = 0) {
     val r = data.recipe
-    val servings = r.recipeYield ?: r.servings?.let { stringResource(R.string.wizard_summary_servings, it.toString()) }
+    // The yield is what the recipe makes ("2 portions", "12 pieces"), not how many people the
+    // household has — a people icon here read as a head count and was mistaken for one. A bare
+    // numeric yield ("2") gets the localized portion label; a free-text one is shown verbatim.
+    val yieldText = r.recipeYield?.trim()?.takeIf { it.isNotEmpty() }
+    val portions = r.servings?.takeIf { it > 0 }
+        ?.let { pluralStringResource(R.plurals.recipe_portions, it, it) }
+    val servings = when {
+        yieldText == null -> portions
+        yieldText.toIntOrNull() != null ->
+            portions ?: yieldText.toInt().let { pluralStringResource(R.plurals.recipe_portions, it, it) }
+        else -> yieldText
+    }
     val times = listOfNotNull(
         r.prepTime?.let { DurationFormat.toHuman(it) }?.takeIf { it.isNotBlank() }
             ?.let { stringResource(R.string.recipe_meta_prep, it) },
@@ -777,7 +801,7 @@ private fun RecipeMeta(data: RecipeWithDetails, cookedCount: Int = 0) {
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        servings?.let { MetaItem(Icons.Outlined.Group, it) }
+        servings?.let { MetaItem(Icons.Outlined.Restaurant, it) }
         r.cookbook?.takeIf { it.isNotBlank() }?.let { MetaItem(Icons.AutoMirrored.Outlined.MenuBook, it) }
         r.sourceUrl?.let { url -> SourceLink.host(url)?.let { SourceLinkItem(url, it) } }
         times?.let { MetaItem(Icons.Outlined.Schedule, it) }

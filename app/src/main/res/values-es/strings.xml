@@ -68,6 +68,8 @@
     <string name="review_notes">Notas</string>
     <string name="review_add_ingredient">Añadir ingrediente</string>
     <string name="review_add_step">Añadir paso</string>
+    <string name="review_split_step_here">Dividir aquí</string>
+    <string name="review_merge_step_next">Combinar con el siguiente</string>
     <string name="review_paste_hint_ingredient">Ingrediente — o pega una lista entera</string>
     <string name="review_paste_hint_step">Describe el paso — o pega todos los pasos</string>
     <plurals name="review_pasted_ingredients">
@@ -241,6 +243,12 @@
     <string name="wizard_no_ingredients">Aún no hay ingredientes. Toca “Añadir ingrediente”.</string>
     <string name="wizard_no_steps">Aún no hay pasos. Toca “Añadir paso”.</string>
     <string name="wizard_summary_servings">%1$s raciones</string>
+    <plurals name="recipe_portions">
+        <item quantity="one">%1$d ración</item>
+        <item quantity="many">%1$d raciones</item>
+        <item quantity="other">%1$d raciones</item>
+    </plurals>
+    <string name="recipe_portions_fraction">%1$s raciones</string>
     <string name="wizard_summary_no_image">No se ha seleccionado ninguna imagen.</string>
     <string name="wizard_ingredient_qty">Cantidad</string>
     <string name="wizard_ingredient_unit">Unidad</string>
@@ -590,6 +598,7 @@
     <string name="lang_french">Français</string>
     <string name="lang_spanish">Español</string>
     <string name="lang_arabic">العربية</string>
+    <string name="lang_russian">Русский</string>
 
     <!-- Recipe categories (stored as keys, shown localized) -->
     <string name="cat_pasta">Pasta</string>
@@ -709,4 +718,10 @@
     <string name="about_privacy_subtitle">Sin cuenta, sin nube, sin rastreo. La sincronización se queda en tu propia red.</string>
     <string name="about_support">Apoya el proyecto</string>
     <string name="about_support_subtitle">Patrocina el proyecto en GitHub</string>
+    <!-- Pegar una receta como texto -->
+    <string name="scan_import_text">Desde texto</string>
+    <string name="import_text_title">Pegar el texto de una receta</string>
+    <string name="import_text_hint">Título, ingredientes, pasos…</string>
+    <string name="import_text_action">Analizar</string>
+    <string name="import_text_not_recognized">No se pudo analizar: hacen falta un título y ingredientes o pasos.</string>
 </resources>

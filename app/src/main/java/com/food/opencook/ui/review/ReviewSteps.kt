@@ -75,9 +75,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -86,6 +89,7 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.Canvas
@@ -94,6 +98,8 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.automirrored.outlined.CallMerge
+import androidx.compose.material.icons.automirrored.outlined.CallSplit
 import androidx.compose.material.icons.automirrored.outlined.RotateRight
 import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.ui.geometry.Offset
@@ -136,6 +142,7 @@ import com.food.opencook.R
 import com.food.opencook.util.MealTypes
 import com.food.opencook.util.SourceLink
 import com.food.opencook.util.PastedList
+import com.food.opencook.data.recipeimport.IngredientLineParser
 import com.food.opencook.util.RecipeCategories
 import com.food.opencook.ui.theme.Spacing
 import kotlin.math.roundToInt
@@ -555,11 +562,9 @@ private fun IngredientCard(
                         singleLine = true,
                         modifier = Modifier.weight(1f).then(fieldModifier),
                     )
-                    OutlinedTextField(
+                    UnitField(
                         value = ingredient.unit,
                         onValueChange = { v -> onChange { it.copy(unit = v) } },
-                        label = { Text(stringResource(R.string.wizard_ingredient_unit)) },
-                        singleLine = true,
                         modifier = Modifier.weight(1f).then(fieldModifier),
                     )
                 }
@@ -586,6 +591,56 @@ private fun IngredientCard(
     }
 }
 
+/**
+ * Unit field with autocomplete from the bundled unit vocabulary of the household's recipe
+ * language: typing "ч" offers "ч. л." / "чайная ложка", "ст" offers "ст. л." / "столовая
+ * ложка" / "стакан". Free typing always works — a suggestion is only a shortcut.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun UnitField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    var expanded by remember { mutableStateOf(false) }
+    // Own TextFieldValue so the caret can be placed explicitly: replacing "ч" with "чайная
+    // ложка" by text alone leaves it after the first letter, i.e. in the middle of the word.
+    var field by remember { mutableStateOf(TextFieldValue(value)) }
+    if (field.text != value) field = TextFieldValue(value)
+    val suggestions = remember(value) { IngredientLineParser.suggestUnits(value) }
+    val showMenu = expanded && suggestions.isNotEmpty()
+    ExposedDropdownMenuBox(
+        expanded = showMenu,
+        onExpandedChange = { expanded = it },
+        modifier = modifier,
+    ) {
+        OutlinedTextField(
+            value = field,
+            onValueChange = { v ->
+                field = v
+                onValueChange(v.text)
+                expanded = true
+            },
+            label = { Text(stringResource(R.string.wizard_ingredient_unit)) },
+            singleLine = true,
+            modifier = Modifier
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, enabled = true)
+                .fillMaxWidth(),
+        )
+        ExposedDropdownMenu(expanded = showMenu, onDismissRequest = { expanded = false }) {
+            suggestions.forEach { unit ->
+                DropdownMenuItem(
+                    text = { Text(unit) },
+                    onClick = {
+                        // Caret after the chosen unit, so typing can continue (e.g. "г" → "г.").
+                        field = TextFieldValue(unit, TextRange(unit.length))
+                        onValueChange(unit)
+                        expanded = false
+                    },
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                )
+            }
+        }
+    }
+}
+
 /* ------------------------------------------------------------------------- */
 /* Step 3 — Schritte                                                          */
 /* ------------------------------------------------------------------------- */
@@ -596,6 +651,8 @@ fun StepsStep(
     viewModel: ReviewViewModel,
     index: Int,
 ) {
+    // Which step should take the caret after a split — the newly created one below, by index.
+    var focusIndex by remember { mutableIntStateOf(-1) }
     ReorderableCardList(
         items = recipe.instructions,
         key = { it.rowKey },
@@ -615,7 +672,19 @@ fun StepsStep(
                 }
             },
             onPasteList = { text -> viewModel.pasteSteps(index, i, text) },
+            onSplitAt = { offset ->
+                viewModel.splitStep(index, i, offset)
+                // Focus jumps to the new step right below, so typing continues there.
+                focusIndex = i + 1
+            },
+            onMergeNext = if (i < recipe.instructions.lastIndex) {
+                { viewModel.mergeStepWithNext(index, i) }
+            } else {
+                null
+            },
             onRemove = { viewModel.removeStep(index, i) },
+            focusRequested = i == focusIndex,
+            onFocusHandled = { if (i == focusIndex) focusIndex = -1 },
         )
     }
 }
@@ -628,41 +697,111 @@ private fun StepCard(
     fieldModifier: Modifier,
     onChange: (String) -> Unit,
     onPasteList: (String) -> Unit,
+    onSplitAt: (Int) -> Unit,
+    onMergeNext: (() -> Unit)?,
     onRemove: () -> Unit,
+    focusRequested: Boolean,
+    onFocusHandled: () -> Unit,
 ) {
+    // The field keeps its own value so the caret position is known: "split" cuts exactly where
+    // the user put it, never where an algorithm guesses a sentence ends.
+    var field by remember { mutableStateOf(TextFieldValue(text)) }
+    if (field.text != text) field = TextFieldValue(text)
+    val cursor = field.selection.max
+    val canSplitHere = cursor > 0 && cursor < field.text.length &&
+        field.text.substring(0, cursor).isNotBlank() && field.text.substring(cursor).isNotBlank()
+    // After a split the caret belongs in the newly created step at the cut, not in the half the
+    // user just left behind — so typing continues where the new step starts.
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(focusRequested) {
+        if (focusRequested) {
+            field = field.copy(selection = TextRange.Zero)
+            focusRequester.requestFocus()
+            onFocusHandled()
+        }
+    }
+    // Shared pieces, so the compact (portrait) and wide layouts render the same field/actions.
+    val fieldContent: @Composable (Modifier) -> Unit = { m ->
+        OutlinedTextField(
+            value = field,
+            // A typed Enter stays a line break; several lines pasted at once are a list.
+            onValueChange = { v ->
+                field = v
+                if (PastedList.isPastedSteps(text, v.text)) onPasteList(v.text) else onChange(v.text)
+            },
+            placeholder = { Text(stringResource(R.string.review_paste_hint_step)) },
+            modifier = m,
+            minLines = 2,
+        )
+    }
+    val actions: @Composable () -> Unit = {
+        IconButton(onClick = { onSplitAt(field.selection.max) }, enabled = canSplitHere) {
+            Icon(
+                Icons.AutoMirrored.Outlined.CallSplit,
+                contentDescription = stringResource(R.string.review_split_step_here),
+            )
+        }
+        if (onMergeNext != null) {
+            IconButton(onClick = onMergeNext) {
+                Icon(
+                    Icons.AutoMirrored.Outlined.CallMerge,
+                    contentDescription = stringResource(R.string.review_merge_step_next),
+                )
+            }
+        }
+        IconButton(onClick = onRemove) {
+            Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.review_remove))
+        }
+    }
     Card(
         modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
-        // Number and delete vertically centred, delete in the same spot as on an ingredient card.
-        Row(Modifier.padding(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    number.toString(),
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-            Spacer(Modifier.width(Spacing.md))
-            OutlinedTextField(
-                value = text,
-                // A typed Enter stays a line break; several lines pasted at once are a list.
-                onValueChange = { v -> if (PastedList.isPastedSteps(text, v)) onPasteList(v) else onChange(v) },
-                placeholder = { Text(stringResource(R.string.review_paste_hint_step)) },
-                modifier = Modifier.weight(1f).then(fieldModifier),
-                minLines = 2,
-            )
-            Spacer(Modifier.width(Spacing.xs))
-            IconButton(onClick = onRemove) {
-                Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.review_remove))
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (maxWidth < COMPACT_STEP_WIDTH) {
+                // Portrait phone: icons under the text. Beside it, three buttons squeezed the
+                // field until long steps wrapped into a tall block.
+                Column(Modifier.padding(Spacing.md)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        StepNumberBadge(number)
+                        Spacer(Modifier.width(Spacing.md))
+                        fieldContent(Modifier.weight(1f).then(fieldModifier).focusRequester(focusRequester))
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = Spacing.xs),
+                        horizontalArrangement = Arrangement.End,
+                    ) { actions() }
+                }
+            } else {
+                Row(Modifier.padding(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
+                    StepNumberBadge(number)
+                    Spacer(Modifier.width(Spacing.md))
+                    fieldContent(Modifier.weight(1f).then(fieldModifier).focusRequester(focusRequester))
+                    Spacer(Modifier.width(Spacing.xs))
+                    actions()
+                }
             }
         }
+    }
+}
+
+/** Narrower than this, the step card puts its actions below the text (portrait phones). */
+private val COMPACT_STEP_WIDTH = 480.dp
+
+@Composable
+private fun StepNumberBadge(number: Int) {
+    Box(
+        Modifier
+            .size(36.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primary),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            number.toString(),
+            color = MaterialTheme.colorScheme.onPrimary,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 

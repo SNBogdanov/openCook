@@ -99,6 +99,8 @@ class DurationFormatTest {
         assertEquals("PT130M", DurationFormat.toIso("2 hours 10 mins"))
         // The longest word wins, so "minutes" is not cut short by "min".
         assertEquals("PT20M", DurationFormat.toIso("20 minutes"))
+        // Decimal hours ("4,5 часа") keep their fraction instead of reading "5 ч.".
+        assertEquals("PT270M", DurationFormat.toIso("4,5 Stunden"))
     }
 
     @Test

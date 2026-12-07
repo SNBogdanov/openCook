@@ -68,6 +68,8 @@
     <string name="review_notes">ملاحظات</string>
     <string name="review_add_ingredient">إضافة مكوّن</string>
     <string name="review_add_step">إضافة خطوة</string>
+    <string name="review_split_step_here">تقسيم هنا</string>
+    <string name="review_merge_step_next">دمج مع التالي</string>
     <string name="review_paste_hint_ingredient">مكوّن — أو الصق قائمة كاملة</string>
     <string name="review_paste_hint_step">صِف الخطوة — أو الصق كل الخطوات</string>
     <plurals name="review_pasted_ingredients">
@@ -265,6 +267,15 @@
     <string name="wizard_no_ingredients">لا توجد مكونات بعد. اضغط على “إضافة مكوّن”.</string>
     <string name="wizard_no_steps">لا توجد خطوات بعد. اضغط على “إضافة خطوة”.</string>
     <string name="wizard_summary_servings">%1$s حصص</string>
+    <plurals name="recipe_portions">
+        <item quantity="zero">%1$d حصة</item>
+        <item quantity="one">حصة واحدة</item>
+        <item quantity="two">حصتان</item>
+        <item quantity="few">%1$d حصص</item>
+        <item quantity="many">%1$d حصة</item>
+        <item quantity="other">%1$d حصة</item>
+    </plurals>
+    <string name="recipe_portions_fraction">%1$s حصة</string>
     <string name="wizard_summary_no_image">لم يتم اختيار صورة.</string>
     <string name="wizard_ingredient_qty">الكمية</string>
     <string name="wizard_ingredient_unit">الوحدة</string>
@@ -632,6 +643,7 @@
     <string name="lang_french">Français</string>
     <string name="lang_spanish">Español</string>
     <string name="lang_arabic">العربية</string>
+    <string name="lang_russian">Русский</string>
 
     <!-- Recipe categories (stored as keys, shown localized) -->
     <string name="cat_pasta">المعكرونة</string>
@@ -751,4 +763,10 @@
     <string name="about_privacy_subtitle">لا حساب ولا سحابة ولا تتبع. تبقى المزامنة ضمن شبكتك الخاصة.</string>
     <string name="about_support">ادعم المشروع</string>
     <string name="about_support_subtitle">كن راعيًا على GitHub</string>
+    <!-- لصق وصفة كنص عادي -->
+    <string name="scan_import_text">من نص</string>
+    <string name="import_text_title">الصق نص الوصفة</string>
+    <string name="import_text_hint">العنوان والمكوّنات والخطوات…</string>
+    <string name="import_text_action">تحليل</string>
+    <string name="import_text_not_recognized">تعذّر التحليل: يلزم عنوان ومكوّنات أو خطوات.</string>
 </resources>

@@ -15,6 +15,13 @@ local.properties
 # Release build outputs (signed APK/AAB)
 /app/release/
 
+# Private Android release-signing material, same layout as iptvs/tremotesf:
+# `keystore.properties` points at a keystore under `secrets/`. Never commit either.
+/keystore.properties
+/secrets/
+*.jks
+*.keystore
+
 # Internal Claude Code project docs — kept local only, not part of the public repo
 CLAUDE.md
 **/CLAUDE.md

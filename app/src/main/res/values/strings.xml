@@ -68,6 +68,9 @@
     <string name="review_notes">Notes</string>
     <string name="review_add_ingredient">Add ingredient</string>
     <string name="review_add_step">Add step</string>
+    <!-- Steps editor: cut a long step at the user's cursor, or join it with the next one. -->
+    <string name="review_split_step_here">Split here</string>
+    <string name="review_merge_step_next">Merge with next</string>
     <string name="review_paste_hint_ingredient">Ingredient — or paste a whole list</string>
     <string name="review_paste_hint_step">Describe the step — or paste all steps</string>
     <plurals name="review_pasted_ingredients">
@@ -233,6 +236,14 @@
     <string name="wizard_no_ingredients">No ingredients yet. Tap “Add ingredient”.</string>
     <string name="wizard_no_steps">No steps yet. Tap “Add step”.</string>
     <string name="wizard_summary_servings">%1$s servings</string>
+    <!-- Recipe yield on the detail screen (meta line + portions stepper), e.g. "4 servings". -->
+    <plurals name="recipe_portions">
+        <item quantity="one">%1$d serving</item>
+        <item quantity="other">%1$d servings</item>
+    </plurals>
+    <!-- Fractional target on the portions stepper (a recipe imported without a yield uses 1 as
+         its base and is scaled in quarter steps). -->
+    <string name="recipe_portions_fraction">%1$s servings</string>
     <string name="wizard_summary_no_image">No image selected.</string>
     <string name="wizard_ingredient_qty">Amount</string>
     <string name="wizard_ingredient_unit">Unit</string>
@@ -576,6 +587,7 @@
     <string name="lang_french">Français</string>
     <string name="lang_spanish">Español</string>
     <string name="lang_arabic">العربية</string>
+    <string name="lang_russian">Русский</string>
 
     <!-- Recipe categories (stored as keys, shown localized) -->
     <string name="cat_pasta">Pasta</string>
@@ -695,4 +707,10 @@
     <string name="about_privacy_subtitle">No account, no cloud, no tracking. Sync stays on your own network.</string>
     <string name="about_support">Support the project</string>
     <string name="about_support_subtitle">Become a GitHub sponsor</string>
+    <!-- Paste a recipe as plain text -->
+    <string name="scan_import_text">From text</string>
+    <string name="import_text_title">Paste a recipe text</string>
+    <string name="import_text_hint">Title, ingredients, steps…</string>
+    <string name="import_text_action">Parse</string>
+    <string name="import_text_not_recognized">Could not parse it: a title plus ingredients or steps are required.</string>
 </resources>

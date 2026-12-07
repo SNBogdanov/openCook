@@ -44,6 +44,8 @@ import com.food.opencook.util.PastedList
 import com.food.opencook.util.SourceLink
 import com.food.opencook.util.TextFold
 import com.food.opencook.data.recipeimport.IngredientLineParser
+import com.food.opencook.data.recipeimport.TextRecipeDraft
+import com.food.opencook.data.remote.mapper.toMappedRecipe
 import com.food.opencook.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -210,9 +212,19 @@ class ReviewViewModel @Inject constructor(
                 else -> emptyList()
             }
             val editables = loaded.map { it.toEditable() }
+            // "Paste text" fills the manual draft: the dialog parsed one recipe and handed it
+            // over, so the editor opens with its title, ingredients and steps already in place.
+            val textDraft = if (manual && editables.isEmpty()) TextRecipeDraft.take()?.let { dto ->
+                val mapped = dto.toMappedRecipe(sourcePhotoId = null, now = System.currentTimeMillis())
+                RecipeWithDetails(
+                    mapped.recipe, mapped.ingredients, mapped.instructions, mapped.images, mapped.nutrition,
+                ).toEditable()
+            } else {
+                null
+            }
             _recipes.value = when {
                 // Manual create: start with one blank draft so the editor has something to fill in.
-                manual && editables.isEmpty() -> listOf(blankDraft())
+                manual && editables.isEmpty() -> listOf(textDraft ?: blankDraft())
                 // Freshly-scanned recipes: run names through the offline corrector so the review
                 // screen can offer typo fixes; never touch an existing saved recipe.
                 recipeId == null -> {
@@ -287,6 +299,37 @@ class ReviewViewModel @Inject constructor(
 
     fun removeStep(index: Int, stepIndex: Int) = updateRecipe(index) {
         it.copy(instructions = it.instructions.filterIndexed { i, _ -> i != stepIndex })
+    }
+
+    /**
+     * Split a step in two **where the user put the cursor** ([offset] in the step's text): the
+     * left part stays in this row, the right part becomes the step below it. No automatic
+     * sentence splitting — a paragraph's own punctuation is a poor guess at where a cook
+     * starts a new step. Cursor at either end does nothing.
+     */
+    fun splitStep(index: Int, stepIndex: Int, offset: Int) = updateRecipe(index) { r ->
+        val row = r.instructions.getOrNull(stepIndex) ?: return@updateRecipe r
+        val cut = offset.coerceIn(0, row.text.length)
+        val left = row.text.substring(0, cut).trimEnd()
+        val right = row.text.substring(cut).trimStart()
+        if (left.isEmpty() || right.isEmpty()) return@updateRecipe r
+        val rows = r.instructions.toMutableList()
+        rows[stepIndex] = row.copy(text = left)
+        rows.add(stepIndex + 1, EditableInstruction(id = null, text = right))
+        r.copy(instructions = rows)
+    }
+
+    /** Join a step with the one below it — undo a split that cut in the wrong place. */
+    fun mergeStepWithNext(index: Int, stepIndex: Int) = updateRecipe(index) { r ->
+        val current = r.instructions.getOrNull(stepIndex) ?: return@updateRecipe r
+        val next = r.instructions.getOrNull(stepIndex + 1) ?: return@updateRecipe r
+        val joined = listOf(current.text.trim(), next.text.trim())
+            .filter { it.isNotEmpty() }
+            .joinToString(" ")
+        val rows = r.instructions.toMutableList()
+        rows[stepIndex] = current.copy(text = joined)
+        rows.removeAt(stepIndex + 1)
+        r.copy(instructions = rows)
     }
 
     /**

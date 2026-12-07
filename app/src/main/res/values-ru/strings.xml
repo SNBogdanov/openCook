@@ -1,0 +1,743 @@
+<!--
+  ~  openCook
+  ~  Copyright (C) 2026 olie.xdev <olie.xdeveloper@googlemail.com>
+  ~
+  ~  This program is free software: you can redistribute it and/or modify
+  ~  it under the terms of the GNU General Public License as published by
+  ~  the Free Software Foundation, either version 3 of the License, or
+  ~  (at your option) any later version.
+  ~
+  ~  This program is distributed in the hope that it will be useful,
+  ~  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~  GNU General Public License for more details.
+  ~
+  ~  You should have received a copy of the GNU General Public License
+  ~  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Russian resources. Russian needs one/few/many/other for every <plurals>. -->
+    <string name="back">Назад</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_recipes">Рецепты</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_server_url_label">Адрес сервера</string>
+    <string name="settings_server_url_placeholder">http://192.168.1.10:8000</string>
+    <string name="settings_household_hint">Ваша семья делит рецепты, список покупок и план питания между всеми устройствами.</string>
+    <string name="settings_household_code_label">Код семьи</string>
+    <string name="settings_household_code_copied">Код скопирован</string>
+    <string name="settings_sync_now">Синхронизировать</string>
+    <string name="settings_save">Сохранить</string>
+
+    <!-- Scan -->
+    <string name="scan_take_photo">Сделать фото</string>
+    <string name="scan_pick_gallery">Выбрать из галереи</string>
+    <string name="scan_no_server_title">Для распознавания фото нужен сервер</string>
+    <string name="scan_no_server">ИИ работает на вашем сервере openCook. Без него рецепты можно добавлять вручную или импортировать из файла.</string>
+    <string name="scan_tile_needs_server">Нужен сервер</string>
+    <string name="scan_tile_later">Распознаем позже</string>
+    <string name="scan_go_to_settings">Перейти в настройки</string>
+
+    <!-- Camera -->
+    <string name="camera_capture">Снять</string>
+    <string name="camera_permission_rationale">Для фото нужен доступ к камере. Можно также выбрать изображение из галереи.</string>
+
+    <!-- Processing -->
+    <string name="processing_cancel">Отмена</string>
+
+    <!-- Review -->
+    <string name="review_title">Проверка рецепта</string>
+    <string name="review_recipe_index">Рецепт %1$d из %2$d</string>
+    <string name="review_name">Название</string>
+    <string name="review_servings">Порции</string>
+    <string name="review_cookbook">Кулинарная книга / подборка</string>
+    <string name="review_source_url">Ссылка на рецепт</string>
+    <string name="review_source_url_invalid">Ссылка недействительна</string>
+    <string name="review_category">Категория</string>
+    <string name="review_prep_time">Время подготовки</string>
+    <string name="review_cook_time">Время приготовления</string>
+    <string name="review_ingredients">Ингредиенты</string>
+    <string name="review_instructions">Инструкции</string>
+    <string name="review_nutrition">Пищевая ценность</string>
+    <string name="review_notes">Заметки</string>
+    <string name="review_add_ingredient">Добавить ингредиент</string>
+    <string name="review_add_step">Добавить шаг</string>
+    <string name="review_split_step_here">Разбить здесь</string>
+    <string name="review_merge_step_next">Объединить со следующим</string>
+    <string name="review_paste_hint_ingredient">Ингредиент — или вставьте весь список</string>
+    <string name="review_paste_hint_step">Опишите шаг — или вставьте все шаги</string>
+    <plurals name="review_pasted_ingredients">
+        <item quantity="one">Разбито на %1$d ингредиент</item>
+        <item quantity="few">Разбито на %1$d ингредиента</item>
+        <item quantity="many">Разбито на %1$d ингредиентов</item>
+        <item quantity="other">Разбито на %1$d ингредиента</item>
+    </plurals>
+    <plurals name="review_pasted_steps">
+        <item quantity="one">Разбито на %1$d шаг</item>
+        <item quantity="few">Разбито на %1$d шага</item>
+        <item quantity="many">Разбито на %1$d шагов</item>
+        <item quantity="other">Разбито на %1$d шага</item>
+    </plurals>
+    <string name="review_save">Сохранить</string>
+    <string name="review_image_take">Сделать фото</string>
+    <string name="review_image_gallery">Галерея</string>
+    <string name="review_image_rotate">Повернуть на 90°</string>
+    <string name="review_image_crop">Обрезать</string>
+    <string name="crop_apply">Применить</string>
+    <string name="crop_cancel">Отмена</string>
+
+    <!-- Recipes -->
+    <string name="recipes_title">Рецепты</string>
+    <string name="recipes_title_count">Рецепты (%1$d)</string>
+    <string name="recipes_search_hint">Поиск рецептов…</string>
+    <string name="recipes_filter_all">Все</string>
+    <string name="recipes_filter">Фильтр</string>
+    <string name="recipes_filter_title">Фильтр и сортировка</string>
+    <string name="recipes_filter_tags">Теги</string>
+    <string name="recipes_filter_search_tags">Фильтр тегов</string>
+    <string name="recipes_filter_search_cookbooks">Фильтр кулинарных книг</string>
+    <string name="recipes_filter_show_all">Показать все %1$d</string>
+    <string name="recipes_filter_show_less">Показать меньше</string>
+    <string name="recipes_filter_reset">Сбросить</string>
+    <string name="recipes_sort">Сортировка</string>
+    <string name="recipes_sort_newest">Сначала новые</string>
+    <string name="recipes_sort_name">А–Я</string>
+    <string name="recipes_filter_liked">Только избранное</string>
+    <string name="recipes_filter_cookable">Можно приготовить сейчас</string>
+    <string name="recipes_filter_remove">Убрать фильтр %1$s</string>
+    <string name="recipes_filter_status">Статус</string>
+    <string name="recipes_filter_cooked_group">Приготовление</string>
+    <string name="recipes_filter_cooked">Уже готовили</string>
+    <string name="recipes_filter_never_cooked">Никогда</string>
+    <string name="recipes_filter_stale">Давно не готовили</string>
+    <string name="recipe_delete">Удалить</string>
+    <string name="recipe_edit">Изменить</string>
+    <string name="recipe_like">В избранном</string>
+    <string name="recipe_cooked_mark">Отметить как приготовленное</string>
+    <string name="recipe_cooked_marked">Приготовлено сегодня</string>
+    <string name="recipe_cooked_badge">Приготовлено</string>
+    <string name="recipe_last_cooked_prefix">Готовили</string>
+    <string name="recipe_cooked_today">сегодня</string>
+    <string name="recipe_cooked_yesterday">вчера</string>
+    <plurals name="recipe_cooked_days_ago">
+        <item quantity="one">%1$d день назад</item>
+        <item quantity="few">%1$d дня назад</item>
+        <item quantity="many">%1$d дней назад</item>
+        <item quantity="other">%1$d дня назад</item>
+    </plurals>
+    <string name="recipe_cooked_week_ago">неделю назад</string>
+    <plurals name="recipe_cooked_weeks_ago">
+        <item quantity="one">%1$d неделю назад</item>
+        <item quantity="few">%1$d недели назад</item>
+        <item quantity="many">%1$d недель назад</item>
+        <item quantity="other">%1$d недели назад</item>
+    </plurals>
+    <string name="recipe_liked_label">♥ В избранном</string>
+    <string name="recipe_cook_moved">«%1$s» перенесено на %2$s</string>
+    <string name="recipe_cook_removed">«%1$s» убрано из сегодняшнего дня</string>
+    <plurals name="recipe_cooked_times">
+        <item quantity="one">готовили %1$d раз</item>
+        <item quantity="few">готовили %1$d раза</item>
+        <item quantity="many">готовили %1$d раз</item>
+        <item quantity="other">готовили %1$d раза</item>
+    </plurals>
+    <string name="recipe_cooked_last_short">в последний раз %1$s</string>
+
+    <!-- Retrospective ("what we've cooked"), reached from the top of the plan list -->
+    <string name="retrospect_title">Вспомнить</string>
+    <string name="retrospect_entry_title">Что мы приготовили</string>
+    <plurals name="retrospect_entry_subtitle">
+        <item quantity="one">%1$s: %2$d блюдо</item>
+        <item quantity="few">%1$s: %2$d блюда</item>
+        <item quantity="many">%1$s: %2$d блюд</item>
+        <item quantity="other">%1$s: %2$d блюда</item>
+    </plurals>
+    <plurals name="retrospect_month_meals">
+        <item quantity="one">%1$d блюдо приготовлено</item>
+        <item quantity="few">%1$d блюда приготовлено</item>
+        <item quantity="many">%1$d блюд приготовлено</item>
+        <item quantity="other">%1$d блюда приготовлено</item>
+    </plurals>
+    <string name="retrospect_empty_title">Пока вспомнить нечего</string>
+    <string name="retrospect_empty_message">Отмечайте блюда как приготовленные — они появятся здесь.</string>
+
+    <!-- Barcode scanning -->
+    <string name="barcode_scan_cd">Сканировать штрихкод</string>
+    <string name="barcode_hint">Поместите штрихкод в рамку</string>
+    <string name="barcode_found">Продукт найден</string>
+    <string name="barcode_not_found">Не найдено — введите название</string>
+    <string name="barcode_name_label">Название продукта</string>
+    <string name="barcode_code_label">Штрихкод: %1$s</string>
+    <string name="barcode_add">Добавить</string>
+    <string name="barcode_rescan">Сканировать снова</string>
+
+    <!-- Status strip (running scans) -->
+    <string name="status_queued">В очереди…</string>
+    <string name="stage_reading_text">Читаем текст рецепта…</string>
+    <string name="stage_detecting_photos">Ищем фото блюд…</string>
+    <string name="status_processing_generic">Обработка…</string>
+    <string name="status_review_action">Проверить</string>
+    <string name="status_dismiss">Скрыть</string>
+    <string name="status_cancel">Отмена</string>
+    <string name="status_retry">Повторить</string>
+    <string name="status_stage_with_queue">%1$s · в очереди: %2$d</string>
+    <string name="status_queued_only">В очереди: %1$d…</string>
+    <plurals name="status_failed">
+        <item quantity="one">%1$d сканирование не удалось</item>
+        <item quantity="few">%1$d сканирования не удалось</item>
+        <item quantity="many">%1$d сканирований не удалось</item>
+        <item quantity="other">%1$d сканирования не удалось</item>
+    </plurals>
+    <string name="status_added_one">Добавлено «%1$s»</string>
+    <string name="status_added_many">«%1$s» и ещё %2$d</string>
+
+    <!-- Shopping list -->
+    <string name="segment_shopping">Список покупок</string>
+    <string name="segment_pantry">Кладовая</string>
+    <string name="search">Поиск</string>
+    <string name="search_close">Закрыть поиск</string>
+    <string name="search_clear">Очистить поле</string>
+    <string name="search_hint">Поиск…</string>
+    <string name="search_no_results">Ничего не найдено</string>
+    <string name="shopping_add_hint">Добавить продукт…</string>
+    <string name="shopping_add">Добавить</string>
+    <string name="shopping_empty">Список покупок пуст. Добавьте продукты или перенесите ингредиенты из рецепта.</string>
+    <string name="shopping_delete">Убрать</string>
+    <string name="shopping_all_bought_title">Всё куплено 🎉</string>
+    <string name="shopping_all_bought_action">Перенести в кладовую</string>
+    <string name="shopping_add_from_recipe">Добавить в список покупок</string>
+    <string name="shopping_already_home">Уже есть дома (→ кладовая)</string>
+    <string name="shopping_moved_to_pantry">Перенесено в кладовую</string>
+    <string name="shopping_skipped_chip">%1$d есть в кладовой — пропущено</string>
+    <string name="shopping_need_anyway">Всё равно нужно</string>
+    <string name="shopping_needed_for">Для: %1$s</string>
+    <string name="shopping_actions">Действия</string>
+    <string name="swipe_to_pantry">Кладовая</string>
+    <string name="swipe_to_shopping">Список покупок</string>
+    <string name="shopping_nf_adapt">Отметить как готово</string>
+    <string name="shopping_adapted">Отмечено как готово</string>
+    <string name="scan_manual">Создать вручную</string>
+    <string name="recipe_open_source">Открыть исходный рецепт</string>
+    <string name="recipe_add_to_plan">Добавить в план недели</string>
+    <string name="recipe_plan_sheet_title">Выберите день</string>
+    <string name="recipe_plan_added">Добавлено на %1$s</string>
+    <string name="recipe_plan_replace_title">День уже занят</string>
+    <string name="recipe_plan_replace_text">На %1$s уже запланировано «%2$s». Заменить его этим рецептом?</string>
+    <string name="recipe_plan_replace_confirm">Заменить</string>
+    <string name="recipe_plan_add_also">Добавить тоже</string>
+    <string name="recipe_timer_set">Шаг %1$d: запущен новый таймер на %2$s</string>
+    <string name="recipe_timer_own">Поставить таймер</string>
+    <string name="recipe_tags_less">Меньше</string>
+    <string name="recipe_tags_more">ещё +%1$d</string>
+    <string name="recipe_timer_label">Шаг %1$d · %2$s</string>
+    <string name="recipe_timer_open_clock">Открыть часы</string>
+    <string name="recipe_timer_no_app">Не найдено приложение часов с таймером</string>
+    <string name="recipe_plan_day_free">Свободно</string>
+    <string name="wizard_step_of">Шаг %1$d из %2$d</string>
+    <string name="wizard_back">Назад</string>
+    <string name="wizard_next">Далее</string>
+    <string name="wizard_step_basics">Фото и основное</string>
+    <string name="wizard_step_ingredients">Ингредиенты</string>
+    <string name="wizard_step_steps">Шаги</string>
+    <string name="wizard_step_details">Необязательно</string>
+    <string name="wizard_step_summary">Итог</string>
+    <string name="wizard_name_required">Сначала введите название.</string>
+    <string name="wizard_no_ingredients">Ингредиентов пока нет. Нажмите «Добавить ингредиент».</string>
+    <string name="wizard_no_steps">Шагов пока нет. Нажмите «Добавить шаг».</string>
+    <string name="wizard_summary_servings">Порций: %1$s</string>
+    <plurals name="recipe_portions">
+        <item quantity="one">%1$d порция</item>
+        <item quantity="few">%1$d порции</item>
+        <item quantity="many">%1$d порций</item>
+        <item quantity="other">%1$d порции</item>
+    </plurals>
+    <string name="recipe_portions_fraction">%1$s порции</string>
+    <string name="wizard_summary_no_image">Изображение не выбрано.</string>
+    <string name="wizard_ingredient_qty">Количество</string>
+    <string name="wizard_ingredient_unit">Единица</string>
+    <string name="wizard_ingredient_name">Ингредиент</string>
+    <string name="wizard_step_move_up">Переместить выше</string>
+    <string name="wizard_step_move_down">Переместить ниже</string>
+    <string name="wizard_time_none">Не указано</string>
+    <string name="wizard_time_minutes">%1$d мин</string>
+    <string name="wizard_time_hour">%1$d ч</string>
+    <string name="wizard_time_hour_minutes">%1$d ч %2$d мин</string>
+    <string name="wizard_nutrition_toggle">Добавить пищевую ценность</string>
+    <string name="wizard_correction_suggest">Возможно, вы имели в виду «%1$s»?</string>
+    <string name="wizard_correction_auto">исправлено автоматически</string>
+
+    <!-- Pantry -->
+    <string name="pantry_add_hint">Добавить продукт в кладовую…</string>
+    <string name="pantry_empty">В кладовой пока ничего нет.</string>
+    <string name="pantry_basics">Базовые продукты (всегда есть)</string>
+    <string name="pantry_basics_show">Показать базовые</string>
+    <string name="pantry_basics_hide">Скрыть базовые</string>
+    <string name="pantry_basics_empty">Перетащите сюда продукт, чтобы готовка его не расходовала</string>
+    <string name="pantry_moved_to_basics">%1$s → базовые</string>
+    <string name="pantry_moved_from_basics">%1$s → обычные запасы</string>
+    <string name="shopping_added">Добавлено в список покупок</string>
+
+    <!-- Meal plan -->
+    <string name="mealplan_title">План питания</string>
+    <string name="mealplan_to_shopping">Составить список покупок</string>
+    <string name="mealplan_pick_recipe">Выбрать рецепт</string>
+    <string name="mealplan_suggestion">Предложение</string>
+    <string name="mealplan_swap_dish">Заменить блюдо</string>
+    <string name="mealplan_pick_clear_filter">Снимите фильтр выше, чтобы выбирать из всех рецептов.</string>
+    <string name="mealplan_no_recipes">Пока нет рецептов для плана.</string>
+    <string name="mealplan_generated">Ингредиенты добавлены в список покупок</string>
+    <string name="mealplan_day_not_planned">Не запланировано</string>
+    <string name="mealplan_day_yesterday">Вчера</string>
+    <string name="mealplan_day_today">Сегодня</string>
+    <string name="mealplan_day_tomorrow">Завтра</string>
+    <string name="mealplan_week_last">Прошлая неделя</string>
+    <string name="mealplan_week_current">Эта неделя</string>
+    <string name="mealplan_week_next">Следующая неделя</string>
+    <string name="mealplan_week_after_next">Через неделю</string>
+    <string name="mealplan_jump_today">Сегодня</string>
+
+    <!-- Meal-planner reasons (why a dish was picked) -->
+    <string name="mealplan_reason_week_reuse">Израсходует %1$s</string>
+    <string name="mealplan_reason_pantry_reuse">Из кладовой: %1$s</string>
+    <string name="mealplan_reason_liked">В избранном</string>
+    <string name="mealplan_reason_quick_weekday">Быстро (%1$s)</string>
+    <string name="mealplan_reason_big_batch_leftover">Хватит на два дня</string>
+    <string name="mealplan_reason_new_ingredients">Ещё понадобится: %1$s</string>
+    <string name="mealplan_reason_recently_planned">Недавно в плане (%1$s)</string>
+    <string name="mealplan_reason_recently_cooked">Недавно готовили (%1$s)</string>
+    <string name="mealplan_reason_same_category">Похоже на соседний день (%1$s)</string>
+    <string name="mealplan_reason_monotony">Уже часто на этой неделе: %1$s</string>
+    <string name="mealplan_reason_same_protein">Тот же основной продукт, что в другой день: %1$s</string>
+    <!-- Display labels for the meal-planner main-protein groups (keys are fixed in code). -->
+    <string name="protein_label_poultry">Птица</string>
+    <string name="protein_label_fish">Рыба</string>
+    <string name="protein_label_mince">Фарш</string>
+    <string name="protein_label_pork">Свинина</string>
+    <string name="protein_label_beef">Говядина</string>
+    <string name="protein_label_lamb">Баранина</string>
+    <string name="protein_label_plant">Растительное</string>
+    <string name="mealplan_reasons_title">Почему это блюдо?</string>
+    <string name="mealplan_reasons_why">Почему?</string>
+    <string name="mealplan_reasons_section_for">За</string>
+    <string name="mealplan_reasons_section_against">Против</string>
+    <string name="mealplan_reasons_none">Добавлено вручную — без обоснования.</string>
+
+    <!-- Settings: household size -->
+    <string name="settings_household_size_hint">На сколько человек планировать. При больших порциях планировщик предложит остатки на следующий день.</string>
+    <string name="settings_household_size_label">Человек</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Добро пожаловать в openCook</string>
+    <string name="onboarding_subtitle">Собирайте, планируйте и готовьте рецепты — офлайн и без учётной записи.</string>
+    <string name="onboarding_mode_step_title">Как вы хотите использовать openCook?</string>
+    <string name="onboarding_mode_local_title">Только на этом телефоне</string>
+    <string name="onboarding_mode_local_subtitle">Рецепты, планы и список покупок остаются офлайн на этом устройстве.</string>
+    <string name="onboarding_mode_server_title">Подключиться к домашнему серверу</string>
+    <string name="onboarding_mode_server_subtitle">Откройте распознавание фото и синхронизацию с семьёй (нужен домашний сервер).</string>
+    <string name="onboarding_mode_serverless_title">Семья без сервера</string>
+    <string name="onboarding_mode_serverless_subtitle">Телефоны синхронизируются напрямую по вашему Wi-Fi. Сервер можно добавить позже.</string>
+    <string name="onboarding_peer_subtitle">Телефон в этой сети Wi-Fi</string>
+    <string name="onboarding_server_step_title">Выберите сервер</string>
+    <string name="onboarding_searching">Ищем в сети…</string>
+    <string name="onboarding_lan_permission_body">openCook находит ваш сервер и другие телефоны семьи в вашем Wi-Fi. Для этого Android запрашивает доступ к устройствам поблизости. Данные не покидают вашу домашнюю сеть.</string>
+    <string name="onboarding_lan_permission_allow">Разрешить доступ</string>
+    <string name="onboarding_peers_step_title">Присоединитесь через телефон, где семья уже создана — или создайте новую</string>
+    <string name="onboarding_peers_searching">Ищем телефоны в этой сети Wi-Fi… openCook должен быть открыт на другом телефоне.</string>
+    <string name="onboarding_peers_create_subtitle">Начните на этом телефоне — остальные присоединятся позже.</string>
+    <string name="onboarding_manual_toggle">Ввести сервер вручную</string>
+    <string name="onboarding_manual_address_label">Адрес сервера</string>
+    <string name="onboarding_manual_address_placeholder">192.168.0.10:8000</string>
+    <string name="onboarding_connect">Подключиться</string>
+    <string name="onboarding_household_step_title">Выберите семью</string>
+    <string name="onboarding_no_households">Семьи пока нет — создайте её.</string>
+    <string name="onboarding_create_household">Создать новую семью</string>
+    <string name="onboarding_persons">%1$d чел.</string>
+    <string name="onboarding_protected">Защищено PIN-кодом</string>
+    <string name="onboarding_pin_prompt_title">PIN для «%1$s»</string>
+    <string name="onboarding_pin_label">PIN</string>
+    <string name="onboarding_join">Присоединиться</string>
+    <string name="onboarding_cancel">Отмена</string>
+    <string name="onboarding_create_step_title">Создание семьи</string>
+    <string name="onboarding_name_label">Название семьи</string>
+    <string name="onboarding_pin_optional_label">PIN (необязательно)</string>
+    <string name="onboarding_create">Создать</string>
+    <string name="onboarding_back">Назад</string>
+
+    <!-- Settings: household membership -->
+    <string name="settings_household_leave">Выйти / сменить семью</string>
+    <string name="settings_connect_server">Подключиться к серверу</string>
+    <string name="settings_connect_server_hint">Откройте распознавание фото и синхронизацию с семьёй — данные сохранятся.</string>
+    <string name="settings_appearance_section">Оформление</string>
+    <string name="settings_dynamic_color">Material You (цвета системы)</string>
+
+    <!-- Settings: grouped sections + admin -->
+    <string name="settings_household_section_label">Семья</string>
+    <string name="settings_server_label">Сервер и подключение</string>
+    <string name="settings_p2p_title">Синхронизация телефон-телефон</string>
+    <string name="settings_p2p_subtitle">Синхронизация напрямую по Wi-Fi, даже когда приложение закрыто</string>
+    <string name="standby_channel_name">Готовность к синхронизации</string>
+    <string name="standby_notification_title">Доступно для вашей семьи</string>
+    <string name="standby_notification_text">Устройства семьи могут синхронизироваться с этим телефоном (только Wi-Fi).</string>
+    <string name="settings_attach_server">Добавить сервер</string>
+    <string name="settings_attach_server_hint">Необязательно: распознавание фото, резервные копии и импорт из браузера требуют домашнего сервера.</string>
+    <string name="settings_attach_server_action">Добавить сервер</string>
+
+    <!-- Admin area (server backup/restore) -->
+
+    <!-- Recipe JSON import (button on the add-recipe screen) -->
+    <string name="import_from_file">Импорт из файла</string>
+    <string name="import_running">Импортируем рецепты…</string>
+    <string name="import_done">Импортировано: %1$d, пропущено: %2$d</string>
+    <string name="import_error">Импорт не удался: %1$s</string>
+    <string name="import_read_failed">Не удалось прочитать файл</string>
+    <string name="import_generic_failed">Импорт не удался</string>
+
+    <!-- Browser-inbox import (recipes pushed by the extension, drained during sync) -->
+    <plurals name="import_browser_imported">
+        <item quantity="one">Импортирован %1$d рецепт из браузера</item>
+        <item quantity="few">Импортировано %1$d рецепта из браузера</item>
+        <item quantity="many">Импортировано %1$d рецептов из браузера</item>
+        <item quantity="other">Импортировано %1$d рецепта из браузера</item>
+    </plurals>
+    <plurals name="import_browser_skipped">
+        <item quantity="one">Пропущен %1$d дубликат</item>
+        <item quantity="few">Пропущено %1$d дубликата</item>
+        <item quantity="many">Пропущено %1$d дубликатов</item>
+        <item quantity="other">Пропущено %1$d дубликата</item>
+    </plurals>
+
+    <!-- Share import (Share → openCook): a recipe page URL shared from a browser -->
+    <string name="import_share_saved">Рецепт импортирован: %1$s</string>
+    <string name="import_share_view">Открыть</string>
+    <string name="import_share_duplicate">«%1$s» уже существует</string>
+    <string name="import_share_no_recipe">На этой странице рецепт не найден</string>
+    <string name="import_share_error_load">Не удалось загрузить страницу.</string>
+    <string name="import_share_fallback_name">Рецепт</string>
+
+    <string name="scan_discover">Найти в интернете</string>
+    <string name="discover_title">Поиск рецептов</string>
+    <string name="discover_add">Добавить</string>
+    <string name="discover_remove">Убрать %1$s</string>
+    <string name="discover_address_hint">chefkoch.de/rezepte</string>
+    <string name="discover_removed">«%1$s» убрано</string>
+    <string name="discover_clear">Удалить cookie сайта %1$s</string>
+    <string name="discover_clear_confirm_title">Удалить cookie сайта %1$s?</string>
+    <string name="discover_clear_confirm_text">%1$s забудет этот телефон: cookie и данные, которые сайт сохранил в браузере, будут удалены, включая принятый баннер cookie — при следующем визите он появится снова. Рецепты, импортированные с %1$s, останутся в вашей коллекции.</string>
+    <string name="discover_cleared">Cookie сайта %1$s удалены</string>
+    <string name="discover_import">Импортировать этот рецепт</string>
+    <string name="discover_import_short">Импорт</string>
+    <string name="discover_close">Закрыть сайт</string>
+    <string name="discover_disclaimer">Встроенный браузер: сайты принадлежат другим людям, со своей рекламой и своими cookie. openCook не связан с ними и сохраняет только открытый вами рецепт для личного использования.</string>
+    <string name="discover_no_webview_title">Браузер недоступен</string>
+    <string name="discover_no_webview_body">На этом устройстве не установлен или отключён Android System WebView — поэтому страницы здесь не отображаются. Рецепты можно по-прежнему добавлять по фото, из файла, по общей ссылке или вручную.</string>
+
+    <!-- Home (Today) -->
+
+    <!-- Recipes list -->
+    <string name="recipes_add">Добавить рецепт</string>
+    <string name="recipes_empty_title">Рецептов пока нет</string>
+    <string name="recipes_empty_msg">Добавьте рецепт или создайте свой.</string>
+    <string name="recipes_search_empty_title">Ничего не найдено</string>
+    <string name="recipes_search_empty_msg">Попробуйте другой запрос.</string>
+    <string name="review_remove">Убрать</string>
+
+    <!-- Confirmations -->
+    <string name="action_delete">Удалить</string>
+    <string name="recipe_delete_confirm_title">Удалить рецепт?</string>
+    <string name="recipe_delete_confirm_text">Рецепт будет удалён безвозвратно.</string>
+    <!-- Multi-select in the recipe list (long-press a card) -->
+    <string name="recipes_selected_of">%1$d из %2$d</string>
+    <string name="recipes_select_all">Выбрать все</string>
+    <string name="recipes_selection_cancel">Отменить выбор</string>
+    <string name="recipes_select_none">Снять выбор</string>
+    <plurals name="recipes_bulk_edit_title">
+        <item quantity="one">Изменить %1$d рецепт</item>
+        <item quantity="few">Изменить %1$d рецепта</item>
+        <item quantity="many">Изменить %1$d рецептов</item>
+        <item quantity="other">Изменить %1$d рецепта</item>
+    </plurals>
+    <string name="recipes_bulk_apply">Применить</string>
+    <string name="recipes_bulk_mixed">Смешанно</string>
+    <string name="recipes_bulk_no_cookbook">Без кулинарной книги</string>
+    <string name="recipes_bulk_mealtypes_hint">Нажмите на приём пищи, чтобы задать его всем или никому.</string>
+    <plurals name="recipes_bulk_done">
+        <item quantity="one">Обновлён %1$d рецепт</item>
+        <item quantity="few">Обновлено %1$d рецепта</item>
+        <item quantity="many">Обновлено %1$d рецептов</item>
+        <item quantity="other">Обновлено %1$d рецепта</item>
+    </plurals>
+    <plurals name="recipes_delete_selected_title">
+        <item quantity="one">Удалить %1$d рецепт?</item>
+        <item quantity="few">Удалить %1$d рецепта?</item>
+        <item quantity="many">Удалить %1$d рецептов?</item>
+        <item quantity="other">Удалить %1$d рецепта?</item>
+    </plurals>
+    <!-- The body is deliberately number-free (the title above already names the count), and the
+         call site passes no format argument; Russian "one" also covers 21, 31 …, so lint's
+         ImpliedQuantity hint does not apply here. -->
+    <plurals name="recipes_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Рецепт будет удалён безвозвратно.</item>
+        <item quantity="few">Эти рецепты будут удалены безвозвратно.</item>
+        <item quantity="many">Эти рецепты будут удалены безвозвратно.</item>
+        <item quantity="other">Эти рецепты будут удалены безвозвратно.</item>
+    </plurals>
+    <string name="settings_leave_confirm_title">Выйти из семьи?</string>
+    <string name="settings_leave_confirm_text">Устройство покинет семью и вернётся к первичной настройке. Общие данные останутся на сервере.</string>
+    <string name="undo">Отменить</string>
+    <string name="deleted">Удалено</string>
+
+    <!-- Sync status (shared top bar) -->
+    <string name="sync_status_ok">Всё синхронизировано</string>
+    <string name="sync_status_ok_peer">Всё синхронизировано (через %1$s)</string>
+    <string name="sync_status_not_configured">Нет сервера — нажмите для настроек</string>
+    <string name="sync_status_syncing">Синхронизация…</string>
+    <string name="sync_status_failed">Нет подключения — нажмите для синхронизации</string>
+    <string name="sync_status_off_home_network">Вы не в домашней сети — синхронизация приостановлена</string>
+    <string name="sync_status_household_missing">Семья не найдена на сервере — возможно, её создали заново. Присоединитесь снова в настройках.</string>
+    <string name="sync_error_offline">Сервер недоступен — повторим автоматически, когда он появится.</string>
+    <string name="sync_error_off_home_network">Синхронизация работает только в вашем домашнем Wi-Fi (или через VPN) — она продолжится сама, как только вы вернётесь.</string>
+    <string name="sync_status_local_network_denied">Нет доступа к домашней сети — нажмите, чтобы разрешить</string>
+    <string name="sync_error_local_network_denied">Без доступа к устройствам поблизости openCook не может связаться с вашим сервером или другими телефонами. Разрешить можно в настройках приложения, в разделе «Разрешения».</string>
+    <string name="local_network_open_settings">Открыть настройки</string>
+    <string name="local_network_rationale_title">Доступ к домашней сети</string>
+    <string name="local_network_rationale_continue">Продолжить</string>
+    <string name="local_network_rationale_later">Не сейчас</string>
+    <string name="sync_status_last_success">Всё синхронизировано — последний обмен %1$s</string>
+    <string name="sync_progress_recipes">Синхронизация рецептов … %1$d</string>
+    <string name="sync_progress_images">Загрузка изображений … %1$d / %2$d</string>
+    <string name="sync_progress_percent">%1$d %%</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_jobs_name">Распознавание рецептов</string>
+    <string name="notif_channel_jobs_desc">Уведомляет, когда отсканированный рецепт распознан.</string>
+    <string name="notif_recipe_ready_title">Рецепт распознан</string>
+    <string name="notif_recipe_ready_body">Нажмите, чтобы проверить распознанный рецепт.</string>
+
+    <!-- Top-level navigation tabs -->
+    <string name="nav_plan">План</string>
+    <string name="nav_shopping_short">Покупки</string>
+    <string name="nav_more">Ещё</string>
+
+    <!-- Nutrition labels -->
+    <string name="nutrition_protein">Белки</string>
+    <string name="nutrition_fat">Жиры</string>
+    <string name="nutrition_carbs">Углеводы</string>
+    <string name="nutrition_calories_value">ккал: %1$s</string>
+    <string name="nutrition_protein_value">Белки: %1$s</string>
+    <string name="nutrition_fat_value">Жиры: %1$s</string>
+    <string name="nutrition_carbs_value">Углеводы: %1$s</string>
+
+    <!-- Recipe meta line (servings · prep · cook) -->
+    <string name="recipe_meta_prep">Подготовка %1$s</string>
+    <string name="recipe_meta_cook">Готовка %1$s</string>
+
+    <!-- Single-recipe export (detail screen share sheet) -->
+    <string name="recipe_export">Экспорт</string>
+    <string name="recipe_export_title">Экспорт рецепта</string>
+    <string name="recipe_export_markdown_title">Markdown (.md)</string>
+    <string name="recipe_export_markdown_desc">Читаемый текстовый файл с фото — для заметок вроде Obsidian.</string>
+    <string name="recipe_export_json_title">Файл рецепта (.json)</string>
+    <string name="recipe_export_json_desc">Формат schema.org — читается openCook и другими приложениями рецептов.</string>
+    <string name="recipe_export_done">Рецепт экспортирован.</string>
+    <string name="recipe_export_failed">Экспорт не удался.</string>
+    <!-- Labels inside the exported Markdown document -->
+    <string name="recipe_export_md_servings">Порции</string>
+    <string name="recipe_export_md_category">Категория</string>
+    <string name="recipe_export_md_prep">Подготовка</string>
+    <string name="recipe_export_md_cook">Приготовление</string>
+    <string name="recipe_export_md_total">Всего</string>
+    <string name="recipe_export_md_ingredients_for">Ингредиенты (на %1$s)</string>
+    <string name="recipe_export_md_nutrient">Нутриент</string>
+    <string name="recipe_export_md_value">Значение</string>
+    <string name="recipe_export_md_calories">Калории</string>
+    <string name="recipe_export_md_fiber">Клетчатка</string>
+    <string name="recipe_export_md_sugar">Сахар</string>
+    <string name="recipe_export_md_from_cookbook">Из «%1$s»</string>
+    <string name="recipe_export_md_footer">Экспортировано из openCook %1$s</string>
+
+    <!-- Drag-to-recategorize (shopping list + pantry) -->
+    <string name="shopping_category_learned">%1$s → %2$s — запомнено для семьи</string>
+
+    <!-- Grocery aisles (shopping list grouping) -->
+    <string name="grocery_cat_produce">Овощи и фрукты</string>
+    <string name="grocery_cat_meat_fish">Мясо и рыба</string>
+    <string name="grocery_cat_dairy">Молочное и яйца</string>
+    <string name="grocery_cat_bakery">Хлеб и выпечка</string>
+    <string name="grocery_cat_frozen">Замороженное</string>
+    <string name="grocery_cat_drinks">Напитки</string>
+    <string name="grocery_cat_spices">Специи, масла и соусы</string>
+    <string name="grocery_cat_pantry">Бакалея</string>
+    <string name="grocery_cat_snacks">Снеки и сладости</string>
+    <string name="grocery_cat_household">Хозтовары и гигиена</string>
+    <string name="grocery_cat_pets">Товары для животных</string>
+    <string name="grocery_cat_other">Другое</string>
+
+    <!-- Onboarding validation / connection errors -->
+    <string name="onboarding_error_invalid_address">Неверный адрес</string>
+    <string name="onboarding_error_name_required">Введите название</string>
+    <string name="onboarding_error_pin_wrong">Неверный PIN.</string>
+    <string name="onboarding_error_no_server">Сервер не выбран.</string>
+    <string name="onboarding_error_unreachable">Сервер недоступен.</string>
+
+    <!-- Settings sync messages -->
+    <string name="settings_msg_size_update_failed">Не удалось обновить сервер — повторим при следующей синхронизации.</string>
+    <string name="settings_msg_synced">Синхронизировано (получено: %1$d)</string>
+    <string name="settings_msg_server_attached">Сервер добавлен — сейчас синхронизируем с ним эту семью</string>
+    <string name="settings_msg_attach_failed">Не удалось связаться с этим сервером</string>
+    <string name="settings_msg_no_household">Нет семьи — сначала присоединитесь к ней.</string>
+    <string name="settings_msg_household_missing">Семья не найдена на сервере — возможно, её создали заново. Присоединитесь снова.</string>
+    <string name="settings_msg_sync_failed">Синхронизация не удалась: %1$s</string>
+    <string name="settings_msg_sync_failed_generic">Синхронизация не удалась</string>
+
+    <!-- Admin error messages -->
+
+    <!-- Review save: duplicate-name feedback -->
+    <string name="review_conflict_title">«%1$s» уже существует</string>
+    <string name="review_conflict_body_scan">Ещё один рецепт из ваших открытых сканирований носит это название — скорее всего, вы сфотографировали одну и ту же страницу дважды.</string>
+    <string name="review_conflict_body">У другого рецепта уже есть это название.</string>
+    <string name="review_conflict_replace">Заменить существующий</string>
+    <string name="review_conflict_discard">Отменить этот черновик</string>
+    <string name="review_conflict_rename">Переименовать</string>
+    <string name="review_conflict_replaced">«%1$s» объединён с существующим рецептом.</string>
+    <string name="review_conflict_discarded">Черновик отменён.</string>
+
+    <!-- Recipe content language (AI extraction, categories, grocery keywords) -->
+    <string name="settings_content_language">Язык рецептов</string>
+    <string name="settings_content_language_hint">Язык для распознавания фото, категорий и группировки списка покупок.</string>
+    <string name="settings_content_language_system">Как в системе</string>
+    <string name="lang_german">Deutsch</string>
+    <string name="lang_english">English</string>
+    <string name="lang_french">Français</string>
+    <string name="lang_spanish">Español</string>
+    <string name="lang_arabic">العربية</string>
+    <string name="lang_russian">Русский</string>
+
+    <!-- Recipe categories (stored as keys, shown localized) -->
+    <string name="cat_pasta">Паста</string>
+    <string name="cat_meat">Мясо</string>
+    <string name="cat_fish">Рыба</string>
+    <string name="cat_soup">Суп</string>
+    <string name="cat_vegetarian">Вегетарианское</string>
+    <string name="cat_salad">Салат</string>
+    <string name="cat_dessert">Десерт</string>
+    <string name="cat_other">Другое</string>
+
+    <!-- Tag editor (details step) -->
+    <string name="review_tags">Теги</string>
+    <string name="review_tags_add_hint">Добавить тег (несколько — через запятую)</string>
+    <string name="review_tags_add">Добавить тег</string>
+    <string name="review_tag_remove">Убрать тег %1$s</string>
+
+    <!-- Meal types ("suitable for", stored as keys, shown localized) -->
+    <string name="recipe_mealtypes_label">Подходит для</string>
+    <string name="mealtype_breakfast">Завтрак</string>
+    <string name="mealtype_lunch">Обед</string>
+    <string name="mealtype_snack">Перекус</string>
+    <string name="mealtype_dinner">Ужин</string>
+    <!-- Short forms for the meal-plan slot column (44dp) — the long labels don't fit there. -->
+    <string name="mealtype_short_breakfast">Завтр.</string>
+    <string name="mealtype_short_lunch">Обед</string>
+    <string name="mealtype_short_snack">Перекус</string>
+    <string name="mealtype_short_dinner">Ужин</string>
+    <!-- Household setting: which meals are planned at all -->
+    <string name="household_planned_meals">Планируемые приёмы пищи</string>
+    <string name="household_planned_meals_hint">Хотя бы один приём пищи должен остаться включённым.</string>
+    <string name="household_multi_dish">Несколько блюд на приём пищи</string>
+    <string name="household_auto_plan">Автопланирование</string>
+    <string name="household_auto_plan_hint">Предлагает блюдо на каждый новый день</string>
+    <!-- Week planner: slots -->
+    <string name="mealplan_slot_add">Запланировать</string>
+    <string name="shopping_already_on_list">Уже в списке покупок — ничего не добавлено</string>
+    <string name="mealplan_add_missing">Добавить недостающее в список покупок</string>
+    <string name="mealplan_slot_no_recipes">Нет рецептов для «%1$s»</string>
+
+    <!-- Generic -->
+    <string name="action_ok">ОК</string>
+
+    <!-- Ingredient availability badge -->
+    <string name="availability_ready">Всё есть</string>
+    <string name="availability_ready_desc">Все ингредиенты есть</string>
+    <string name="availability_missing_desc">Не хватает ингредиентов: %1$d</string>
+    <string name="availability_missing_title">Не хватает ингредиентов</string>
+
+    <!-- Meal-plan recipe search -->
+    <string name="mealplan_search_empty_title">Ничего не найдено</string>
+    <string name="mealplan_search_empty_message">Попробуйте другой запрос.</string>
+
+    <!-- Backup & restore (local, on-device) -->
+    <string name="settings_backup">Резервные копии</string>
+    <string name="settings_backup_subtitle">Сохранить рецепты в файл</string>
+    <string name="settings_backup_last">Последняя копия: %1$s</string>
+    <string name="backup_title">Резервные копии</string>
+    <string name="backup_intro">Резервная копия содержит рецепты, фото, список покупок, кладовую и план питания в виде читаемого ZIP-файла. В ней нет кода семьи и PIN-кода, поэтому её можно хранить где угодно и восстановить в любую семью.</string>
+    <string name="backup_create">Создать копию</string>
+    <string name="backup_create_hint">Записать ZIP-файл в выбранное место</string>
+    <string name="backup_restore">Восстановить из копии</string>
+    <string name="backup_restore_hint">Добавить содержимое резервной копии обратно</string>
+    <string name="backup_restore_action">Восстановить</string>
+    <string name="backup_restore_confirm_title">Восстановить эту копию?</string>
+    <string name="backup_restore_confirm_summary">Копия от %1$s\nРецептов: %2$d · фото: %3$d</string>
+    <string name="backup_restore_confirm_household">Из семьи: %1$s</string>
+    <string name="backup_restore_confirm_hint">Ничего не удаляется. Недостающее добавляется обратно, а всё созданное после копии остаётся.</string>
+    <string name="backup_export_done">Копия записана: рецептов — %1$d, фото — %2$d.</string>
+    <string name="backup_restore_done">Восстановлено: рецептов — %1$d, фото — %2$d.</string>
+    <string name="backup_not_readable_title">Это не резервная копия</string>
+    <string name="backup_not_readable_text">Файл не является резервной копией openCook или повреждён.</string>
+    <string name="backup_error_too_new">Эта копия создана более новой версией openCook. Сначала обновите приложение.</string>
+    <string name="backup_error_unsafe">Файл выглядит небезопасным и не был открыт.</string>
+    <string name="backup_error_generic">Не удалось: %1$s</string>
+    <string name="backup_ok">ОК</string>
+    <string name="backup_phase_recipes">Сохраняем рецепты…</string>
+    <string name="backup_phase_images">Сохраняем фото…</string>
+    <string name="backup_phase_lists">Сохраняем списки…</string>
+    <string name="backup_phase_restore_images">Восстанавливаем фото…</string>
+    <string name="backup_phase_restore_recipes">Восстанавливаем рецепты…</string>
+    <string name="backup_auto_section">Автоматическая копия</string>
+    <string name="backup_auto_title">Создавать копии автоматически</string>
+    <string name="backup_auto_hint">Ежедневно при зарядке, в выбранную папку</string>
+    <string name="backup_auto_folder_unknown">Выбранная папка</string>
+    <string name="backup_auto_folder_hint">Хранит не больше %1$d копий</string>
+    <string name="backup_auto_last_error">Последняя автоматическая копия не удалась: %1$s</string>
+    <!-- Settings hub & sub-pages -->
+    <string name="settings_hub_household_summary">%1$s · %2$d чел. · %3$s</string>
+    <string name="settings_hub_household_local_only">Только это устройство — подключите сервер или телефоны</string>
+    <string name="settings_hub_appearance_summary">%1$s · %2$s</string>
+    <string name="settings_hub_about_summary">Версия %1$s · GPLv3</string>
+    <string name="settings_hub_sync_server_and_peers">Сервер и телефоны в Wi-Fi</string>
+    <string name="settings_hub_sync_server_only">Через ваш сервер</string>
+    <string name="settings_hub_sync_peers_only">Телефон-телефон по Wi-Fi</string>
+    <string name="settings_hub_sync_off">Без синхронизации — только это устройство</string>
+    <string name="settings_sync_section">Синхронизация</string>
+    <string name="settings_sync_intro">Куда передаются рецепты, списки и план с этого телефона. Сервер и синхронизация телефон-телефон работают вместе — используется то, что доступно.</string>
+    <string name="settings_household_leave_hint">Удаляет все данные семьи с этого устройства</string>
+    <string name="settings_dynamic_color_hint">Брать цвета с обоев</string>
+    <string name="settings_dynamic_color_on">Material You</string>
+    <string name="settings_dynamic_color_off">Цвета openCook</string>
+    <string name="settings_font_size">Размер текста</string>
+    <string name="settings_font_size_small">Мелкий</string>
+    <string name="settings_font_size_default">Обычный</string>
+    <string name="settings_font_size_large">Крупный</string>
+    <string name="settings_font_size_larger">Крупнее</string>
+    <string name="settings_font_size_largest">Самый крупный</string>
+    <string name="settings_about">Об openCook</string>
+    <string name="about_intro">openCook — свободное программное обеспечение. Он работает без учётной записи, без облака и без слежки — ваши рецепты остаются на ваших устройствах.</string>
+    <string name="about_version">Версия</string>
+    <string name="about_license">Лицензия</string>
+    <string name="about_license_subtitle">GNU General Public License v3.0</string>
+    <string name="about_source">Исходный код</string>
+    <string name="about_source_subtitle">github.com/oliexdev/openCook</string>
+    <string name="about_privacy">Конфиденциальность</string>
+    <string name="about_privacy_subtitle">Без учётной записи, без облака, без слежки. Синхронизация остаётся в вашей сети.</string>
+    <string name="about_support">Поддержать проект</string>
+    <string name="about_support_subtitle">Стать спонсором на GitHub</string>
+    <!-- Вставка рецепта обычным текстом -->
+    <string name="scan_import_text">Из текста</string>
+    <string name="import_text_title">Вставить текст рецепта</string>
+    <string name="import_text_hint">Название, ингредиенты, шаги…</string>
+    <string name="import_text_action">Разобрать</string>
+    <string name="import_text_not_recognized">Не удалось разобрать: нужны название и хотя бы ингредиенты или шаги.</string>
+</resources>

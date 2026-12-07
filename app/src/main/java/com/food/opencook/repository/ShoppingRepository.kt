@@ -21,6 +21,7 @@ package com.food.opencook.repository
 import com.food.opencook.data.local.dao.ShoppingDao
 import com.food.opencook.data.local.entity.ShoppingItemEntity
 import com.food.opencook.data.local.relation.RecipeWithDetails
+import com.food.opencook.data.recipeimport.IngredientLineParser
 import com.food.opencook.util.IngredientMatch
 import com.food.opencook.util.Numbers
 import com.food.opencook.sync.MessageRecorder
@@ -291,10 +292,18 @@ class ShoppingRepository @Inject constructor(
         val modified = mutableListOf<ShoppingItemEntity>()
         recipe.ingredients.sortedBy { it.position }
             .forEach { ingredient ->
+                // Hand-typed and pasted rows can still keep the amount inside the name
+                // ("Творог, 350 г"); read it out, so the shopping list scales and sums such
+                // a line exactly like a structured one instead of adding a bare name.
+                val parsed = if (ingredient.quantity == null) {
+                    IngredientLineParser.parseLine(ingredient.name).takeIf { it.quantity != null }
+                } else {
+                    null
+                }
                 val (id, before) = addItemTracked(
-                    text = ingredient.name,
-                    quantity = Numbers.scaleQuantity(ingredient.quantity, scale),
-                    unit = ingredient.unit,
+                    text = parsed?.name?.takeIf { it.isNotBlank() } ?: ingredient.name,
+                    quantity = Numbers.scaleQuantity(ingredient.quantity ?: parsed?.quantity, scale),
+                    unit = ingredient.unit ?: parsed?.unit,
                     sourceRecipeId = recipe.recipe.id,
                     sourceDate = sourceDate,
                 ) ?: return@forEach

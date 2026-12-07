@@ -60,6 +60,13 @@ recipe apps use — so you can open `recipes.json` in any text editor and read i
 your recipes elsewhere. The whole ZIP can also be fed to openCook's normal
 **Add recipe → Import from file**, which will pull in just the recipes.
 
+That same picker reads a **Good Recipes** `goodrecipes.xml` backup (recipes, ingredients,
+steps, tags and cooking time; the pictures stay in Good Recipes, because they belong to its
+storage and are not part of the XML). Photos in a Good Recipes backup are therefore not
+imported, and a recipe with neither ingredients nor steps is skipped. A recipe whose backup
+carries no yield is imported with **1 portion** as its base, so the portions stepper on the
+recipe screen can still scale it (1 → 1.25 → 1.5 → …).
+
 ## The file holds no password
 
 A backup contains **no household code and no PIN**. Nobody can join your household with

@@ -1,7 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.File
-import java.io.FileInputStream
-import java.io.FileNotFoundException
 import java.util.Properties
 
 plugins {
@@ -11,6 +9,22 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
 }
+
+// Release signing comes from a gitignored `keystore.properties` at the repo root plus
+// the keystore it points at (`secrets/opencook-release.jks`), the same layout iptvs and
+// tremotesf use. Debug builds are signed with that key as well, so an iteration build
+// replaces the installed app in place (same package, same signer) instead of appearing
+// beside it as a second copy.
+val releaseKeystoreProperties: Properties? = rootProject.file("keystore.properties")
+    .takeIf { it.isFile }
+    ?.let { file ->
+        Properties().apply { file.inputStream().use { load(it) } }
+    }
+    ?.takeIf { props ->
+        listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+            .all { !props.getProperty(it).isNullOrBlank() } &&
+            rootProject.file(props.getProperty("storeFile")).isFile
+    }
 
 // Shared debug keystore: path read from local.properties (`debug.keystore=…`), kept out
 // of VCS. Pinning both CLI Gradle and the Flatpak Android Studio to the same key means
@@ -33,7 +47,17 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.food.opencook"
+        // The application ID is the app's stable public identity — the name the
+        // system reports as the package (settings, launcher, `pm list packages`).
+        //
+        // This fork publishes as `io.github.snbogdanov.opencook`, the same identity
+        // scheme as this account's iptvs and tremotesf builds. Upstream publishes as
+        // `com.food.opencook`, so this build is a *different* app to Android: it does
+        // not update those installs, and they do not update it. The Kotlin
+        // `namespace` above stays upstream's package on purpose — renaming the code
+        // package is a large, purely cosmetic change (same choice as in iptvs and
+        // tremotesf).
+        applicationId = "io.github.snbogdanov.opencook"
         minSdk = 30
         targetSdk = 37
         versionCode = 4
@@ -66,36 +90,36 @@ android {
         }
 
         create("release") {
-            val keystorePropertiesFile = rootProject.file("../openCook.keystore")
-            val keystoreProperties = Properties()
-            var propertiesLoaded : Boolean
-
-            try {
-                FileInputStream(keystorePropertiesFile).use { fis ->
-                    keystoreProperties.load(fis)
-                }
-                propertiesLoaded = true
-            } catch (_: FileNotFoundException) {
-                project.logger.warn("Keystore properties file not found: ${keystorePropertiesFile.absolutePath}. Release signing might fail if not configured via environment variables.")
-                propertiesLoaded = false
-            }
-
-            if (propertiesLoaded && keystoreProperties.containsKey("releaseKeyStore")) {
-                storeFile = file(rootProject.projectDir.canonicalPath + "/" + keystoreProperties.getProperty("releaseKeyStore"))
-                keyAlias = keystoreProperties.getProperty("releaseKeyAlias")
-                keyPassword = keystoreProperties.getProperty("releaseKeyPassword")
-                storePassword = keystoreProperties.getProperty("releaseStorePassword")
+            val props = releaseKeystoreProperties
+            if (props == null) {
+                project.logger.warn(
+                    "keystore.properties is missing or incomplete at " +
+                        "${rootProject.file("keystore.properties").absolutePath}. " +
+                        "Release APKs stay unsigned until it points at an existing keystore.",
+                )
             } else {
-                project.logger.warn("Release signing information not fully loaded from properties. Ensure it's set via environment variables or the properties file is correct.")
+                storeFile = rootProject.file(props.getProperty("storeFile"))
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+                storePassword = props.getProperty("storePassword")
             }
         }
     }
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".dev"
+            // Same applicationId as release on purpose: with the shared signing key an
+            // iteration build replaces the installed release app in place. The DEV
+            // launcher badge, the "openCook DEV" label and the "-dev" version name still
+            // make it obvious which build is running; without `keystore.properties` the
+            // debug key is used instead and the two can coexist.
             versionNameSuffix = "-dev"
             resValue("string", "app_name", "openCook DEV")
+            // Same key as release (like iptvs and tremotesf); falls back to the shared
+            // or auto-generated debug key when `keystore.properties` is absent.
+            signingConfig = signingConfigs.getByName(
+                if (releaseKeystoreProperties != null) "release" else "debug",
+            )
         }
         release {
             signingConfig = signingConfigs.getByName("release")

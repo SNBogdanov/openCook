@@ -40,8 +40,19 @@ data class ImportedRecipe(
  */
 object RecipeBundle {
 
-    fun read(bytes: ByteArray, json: Json): List<ImportedRecipe> =
-        if (isZip(bytes)) readZip(bytes, json) else readJson(bytes.decodeToString(), json)
+    fun read(bytes: ByteArray, json: Json): List<ImportedRecipe> = when {
+        isZip(bytes) -> readZip(bytes, json)
+        else -> {
+            val text = bytes.decodeToString()
+            if (GoodRecipesXmlParser.looksLikeXml(text)) {
+                // A Good Recipes XML backup: no embedded images (its pictures live in the
+                // other app's content:// storage, which this app cannot read).
+                GoodRecipesXmlParser.parse(text).map { ImportedRecipe(it) }
+            } else {
+                readJson(text, json)
+            }
+        }
+    }
 
     private fun isZip(b: ByteArray): Boolean =
         b.size >= 4 && b[0] == 0x50.toByte() && b[1] == 0x4B.toByte() &&
