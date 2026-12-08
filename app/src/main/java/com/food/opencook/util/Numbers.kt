@@ -77,6 +77,25 @@ object Numbers {
     /** Scale a quantity by [factor], rounded to 2 decimals. Null (unquantified, e.g. salt) stays null. */
     fun scaleQuantity(quantity: Double?, factor: Double): Double? =
         quantity?.let { Math.round(it * factor * 100.0) / 100.0 }
+
+    /**
+     * Counting units ("2 eggs", "3 шт."): ingredients the cook can step one at a time. The set
+     * is the union of the bundled languages, so it works whatever the recipe's language is.
+     */
+    private val PIECE_UNITS: Set<String> = setOf(
+        "шт", "шт.", "штука", "штуки", "штук",
+        "piece", "pieces", "pc", "pcs", "unit", "units",
+        "stück", "stk", "stk.", "stueck",
+        "pièce", "pièces", "unité", "unités",
+        "pieza", "piezas", "unidad", "unidades",
+        "حبة", "حبات", "قطعة", "قطع",
+    ).map { it.trimEnd('.') }.toSet()
+
+    /** True when [unit] counts whole pieces, so the detail screen offers a −/+ stepper. */
+    fun isPieceUnit(unit: String?): Boolean {
+        val u = unit?.trim()?.lowercase()?.trimEnd('.') ?: return false
+        return u in PIECE_UNITS
+    }
 }
 
 /**

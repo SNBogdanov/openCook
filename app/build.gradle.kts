@@ -109,11 +109,10 @@ android {
     buildTypes {
         debug {
             // Same applicationId as release on purpose: with the shared signing key an
-            // iteration build replaces the installed release app in place. The DEV
-            // launcher badge, the "openCook DEV" label and the "-dev" version name still
-            // make it obvious which build is running; without `keystore.properties` the
-            // debug key is used instead and the two can coexist.
-            versionNameSuffix = "-dev"
+            // iteration build replaces the installed release app in place. The "DEV BUILD"
+            // strip and the "openCook DEV" launcher label still make it obvious which build
+            // is running (the version name stays clean, "0.4"); without `keystore.properties`
+            // the debug key is used instead and the two can coexist.
             resValue("string", "app_name", "openCook DEV")
             // Same key as release (like iptvs and tremotesf); falls back to the shared
             // or auto-generated debug key when `keystore.properties` is absent.

@@ -18,27 +18,43 @@
 
 package com.food.opencook.ui.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.ImageSearch
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.food.opencook.BuildConfig
 import com.food.opencook.R
+import com.food.opencook.data.settings.ImageSearchEngines
 import com.food.opencook.ui.AppBarViewModel
 import com.food.opencook.ui.components.AppTopBar
 import com.food.opencook.ui.theme.Spacing
@@ -61,6 +77,8 @@ fun SettingsScreen(
     val contentLanguage by viewModel.contentLanguage.collectAsStateWithLifecycle()
     val fontScale by viewModel.fontScale.collectAsStateWithLifecycle()
     val p2pEnabled by viewModel.p2pEnabled.collectAsStateWithLifecycle()
+    val imageEngine by viewModel.imageSearchEngine.collectAsStateWithLifecycle()
+    var showImageEngine by remember { mutableStateOf(false) }
     val lastBackup by viewModel.lastBackupLabel.collectAsStateWithLifecycle()
     val appBar: AppBarViewModel = hiltViewModel()
     val syncStatus by appBar.status.collectAsStateWithLifecycle()
@@ -126,12 +144,20 @@ fun SettingsScreen(
                 showChevron = true,
             )
             SettingsRow(
+                icon = Icons.Outlined.ImageSearch,
+                title = stringResource(R.string.settings_image_search),
+                subtitle = engineLabel(imageEngine),
+                onClick = { showImageEngine = true },
+                showChevron = true,
+            )
+            SettingsRow(
                 icon = Icons.Outlined.Backup,
                 title = stringResource(R.string.settings_backup),
                 subtitle = lastBackup ?: stringResource(R.string.settings_backup_subtitle),
                 onClick = onOpenBackup,
                 showChevron = true,
             )
+            UpdateCheckerRow()
             SettingsRow(
                 icon = Icons.Outlined.Info,
                 title = stringResource(R.string.settings_about),
@@ -141,6 +167,48 @@ fun SettingsScreen(
             )
         }
     }
+
+    if (showImageEngine) {
+        AlertDialog(
+            onDismissRequest = { showImageEngine = false },
+            title = { Text(stringResource(R.string.settings_image_search_title)) },
+            text = {
+                Column {
+                    ImageSearchEngines.KEYS.forEach { key ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    viewModel.setImageSearchEngine(key)
+                                    showImageEngine = false
+                                }
+                                .padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = key == imageEngine, onClick = null)
+                            Spacer(Modifier.width(Spacing.sm))
+                            Text(engineLabel(key))
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showImageEngine = false }) {
+                    Text(stringResource(R.string.processing_cancel))
+                }
+            },
+        )
+    }
+}
+
+/** Endonym-style label for the photo browser's search engine. */
+@Composable
+private fun engineLabel(key: String): String = when (ImageSearchEngines.normalize(key)) {
+    ImageSearchEngines.DUCKDUCKGO -> stringResource(R.string.image_engine_duckduckgo)
+    ImageSearchEngines.YANDEX -> stringResource(R.string.image_engine_yandex)
+    ImageSearchEngines.GOOGLE -> stringResource(R.string.image_engine_google)
+    else -> stringResource(R.string.image_engine_bing)
 }
 
 /** Where this phone's data actually goes: a server, other phones, both, or nowhere. */

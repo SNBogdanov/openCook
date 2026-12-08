@@ -740,4 +740,39 @@
     <string name="import_text_hint">Название, ингредиенты, шаги…</string>
     <string name="import_text_action">Разобрать</string>
     <string name="import_text_not_recognized">Не удалось разобрать: нужны название и хотя бы ингредиенты или шаги.</string>
+    <!-- Поиск фото блюда по названию рецепта (Wikimedia Commons) -->
+    <string name="image_search_error">Не удалось загрузить фото</string>
+    <!-- Встроенный браузер для выбора фото -->
+    <string name="review_image_web_search">Поиск по сайтам</string>
+    <string name="image_web_title">Фото из интернета</string>
+    <string name="image_web_hint">Откройте страницу с фото блюда и нажмите «Импортировать картинку».</string>
+    <string name="image_web_import">Импортировать картинку</string>
+    <string name="image_web_choose">Выберите картинку</string>
+    <string name="image_web_no_image">На этой странице не нашлось картинки</string>
+    <!-- Штучные ингредиенты: счётчик −/+ -->
+    <string name="ingredient_decrease">На одну меньше</string>
+    <string name="ingredient_increase">На одну больше</string>
+
+    <!-- Самообновление из собственных релизов на GitHub -->
+    <string name="settings_update_check">Проверить обновления</string>
+    <string name="settings_update_subtitle">Установлена версия %1$s</string>
+    <string name="update_check_title">Обновления</string>
+    <string name="update_checking">Проверка обновлений…</string>
+    <string name="update_up_to_date">Установлена последняя версия.</string>
+    <string name="update_available_message">Доступна версия %1$s.</string>
+    <string name="update_downloading">Загрузка обновления…</string>
+    <string name="update_check_failed">Не удалось проверить обновления: %1$s</string>
+    <string name="update_download_failed">Не удалось скачать обновление: %1$s</string>
+    <string name="update_install_failed">Не удалось запустить установку: %1$s</string>
+    <string name="update_install">Установить</string>
+    <string name="update_release_older">Опубликованная версия %1$s старше этой сборки (%2$s).</string>
+    <string name="update_return_to_release_message">Опубликована версия %1$s. Установить её вместо dev-сборки?</string>
+
+    <!-- Поисковик для встроенного браузера фото -->
+    <string name="settings_image_search">Поиск фото</string>
+    <string name="settings_image_search_title">Поисковик для фото</string>
+    <string name="image_engine_bing">Bing</string>
+    <string name="image_engine_duckduckgo">DuckDuckGo</string>
+    <string name="image_engine_yandex">Яндекс</string>
+    <string name="image_engine_google">Google</string>
 </resources>

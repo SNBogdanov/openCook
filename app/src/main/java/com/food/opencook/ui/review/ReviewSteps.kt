@@ -45,6 +45,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.AssistChip
@@ -162,6 +163,9 @@ fun BasicsStep(
         ActivityResultContracts.PickVisualMedia(),
     ) { uri -> if (uri != null) viewModel.attachImage(index, uri) }
 
+    val imageEngine by viewModel.imageSearchEngine.collectAsStateWithLifecycle()
+    var showWebPicker by remember { mutableStateOf(false) }
+
     StepScroll {
         ImageHero(
             recipe = recipe,
@@ -174,6 +178,16 @@ fun BasicsStep(
                 )
             },
         )
+        Spacer(Modifier.height(Spacing.sm))
+        OutlinedButton(
+            onClick = { showWebPicker = true },
+            enabled = recipe.name.isNotBlank(),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(Icons.Outlined.Public, contentDescription = null)
+            Spacer(Modifier.width(Spacing.xs))
+            Text(stringResource(R.string.review_image_web_search))
+        }
         Spacer(Modifier.height(Spacing.lg))
 
         WizardTextField(
@@ -228,6 +242,18 @@ fun BasicsStep(
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
             modifier = Modifier.fillMaxWidth(),
+        )
+    }
+
+    if (showWebPicker) {
+        ImagePickBrowserDialog(
+            query = recipe.name.trim(),
+            engine = imageEngine,
+            onDismiss = { showWebPicker = false },
+            onPick = { pageUrl, imageUrl ->
+                showWebPicker = false
+                viewModel.applyWebImage(index, pageUrl, imageUrl)
+            },
         )
     }
 }

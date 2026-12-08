@@ -724,4 +724,39 @@
     <string name="import_text_hint">Título, ingredientes, pasos…</string>
     <string name="import_text_action">Analizar</string>
     <string name="import_text_not_recognized">No se pudo analizar: hacen falta un título y ingredientes o pasos.</string>
+    <!-- Buscar una foto del plato por el nombre de la receta (Wikimedia Commons) -->
+    <string name="image_search_error">No se pudo cargar la foto</string>
+    <!-- Navegador de sitios para elegir una foto -->
+    <string name="review_image_web_search">Buscar en sitios</string>
+    <string name="image_web_title">Foto de internet</string>
+    <string name="image_web_hint">Abre una página con el plato y pulsa «Importar la imagen».</string>
+    <string name="image_web_import">Importar la imagen</string>
+    <string name="image_web_choose">Elige una imagen</string>
+    <string name="image_web_no_image">No se encontró ninguna imagen en esta página</string>
+    <!-- Ingredientes por pieza: contador −/+ -->
+    <string name="ingredient_decrease">Uno menos</string>
+    <string name="ingredient_increase">Uno más</string>
+
+    <!-- Actualización desde las propias releases de GitHub -->
+    <string name="settings_update_check">Buscar actualizaciones</string>
+    <string name="settings_update_subtitle">Versión instalada %1$s</string>
+    <string name="update_check_title">Actualizaciones</string>
+    <string name="update_checking">Buscando actualizaciones…</string>
+    <string name="update_up_to_date">Ya tienes la última versión.</string>
+    <string name="update_available_message">La versión %1$s está disponible.</string>
+    <string name="update_downloading">Descargando la actualización…</string>
+    <string name="update_check_failed">No se pudieron buscar actualizaciones: %1$s</string>
+    <string name="update_download_failed">No se pudo descargar la actualización: %1$s</string>
+    <string name="update_install_failed">No se pudo iniciar el instalador: %1$s</string>
+    <string name="update_install">Instalar</string>
+    <string name="update_release_older">La versión publicada %1$s es anterior a esta compilación (%2$s).</string>
+    <string name="update_return_to_release_message">La versión %1$s está publicada. ¿Instalarla en lugar de esta compilación de desarrollo?</string>
+
+    <!-- Buscador del navegador de fotos -->
+    <string name="settings_image_search">Búsqueda de fotos</string>
+    <string name="settings_image_search_title">Buscador de fotos</string>
+    <string name="image_engine_bing">Bing</string>
+    <string name="image_engine_duckduckgo">DuckDuckGo</string>
+    <string name="image_engine_yandex">Yandex</string>
+    <string name="image_engine_google">Google</string>
 </resources>

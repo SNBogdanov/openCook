@@ -21,6 +21,10 @@ package com.food.opencook
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.food.opencook.data.discovery.LocalNetworkAccess
 import com.food.opencook.data.localization.LocalizedLists
 import com.food.opencook.data.notification.JobNotifier
@@ -36,11 +40,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.launchIn
+import okhttp3.OkHttpClient
 import javax.inject.Inject
 
 /** Application entry point; root of the Hilt dependency graph. */
 @HiltAndroidApp
-class OpenCookApplication : Application(), Configuration.Provider {
+class OpenCookApplication : Application(), Configuration.Provider, SingletonImageLoader.Factory {
 
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var settingsRepository: SettingsRepository
@@ -59,6 +64,32 @@ class OpenCookApplication : Application(), Configuration.Provider {
     // InitializationProvider removal in AndroidManifest.xml).
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
+
+    /**
+     * Coil's default OkHttp user agent ("okhttp/x.y") is refused by Wikimedia's image CDN with
+     * HTTP 403 — that is why the photo-search previews stayed blank while the search itself
+     * worked. Every image request now carries a descriptive agent, as Wikimedia asks.
+     */
+    override fun newImageLoader(context: PlatformContext): ImageLoader =
+        ImageLoader.Builder(context)
+            .components {
+                add(
+                    OkHttpNetworkFetcherFactory(
+                        callFactory = {
+                            OkHttpClient.Builder()
+                                .addInterceptor { chain ->
+                                    chain.proceed(
+                                        chain.request().newBuilder()
+                                            .header("User-Agent", USER_AGENT)
+                                            .build(),
+                                    )
+                                }
+                                .build()
+                        },
+                    ),
+                )
+            }
+            .build()
 
     override fun onCreate() {
         super.onCreate()
@@ -91,5 +122,10 @@ class OpenCookApplication : Application(), Configuration.Provider {
         peerAdvertiser.install()
         // Background sync even when the app is closed — see WorkScheduler/SyncWorker.
         workScheduler.scheduleBackgroundSync()
+    }
+
+    companion object {
+        /** Descriptive agent for image requests; Wikimedia's CDN rejects generic OkHttp ones. */
+        const val USER_AGENT = "openCook/0.4 (+https://github.com/SNBogdanov/openCook)"
     }
 }

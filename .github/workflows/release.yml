@@ -1,0 +1,119 @@
+name: Release
+
+# Cut a release by pushing a tag like `v0.4`; a manual run (workflow_dispatch) takes
+# the version as input and checks it against the APK's own versionName. Publishes
+# the signed release APK plus the `update.json` that the in-app updater reads
+# (`releases/latest/download/update.json`, see data/update/UpdateChecker.kt).
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version without the v prefix, e.g. 0.4'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: "zulu"
+          java-version: "21"
+
+      - name: Resolve version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            version="${INPUT_VERSION#v}"
+          else
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # A release must be signed with the shared key: an APK signed with another key
+      # cannot install over an existing install, which would break every updater.
+      - name: Write signing config
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not configured; refusing to publish an unsigned APK"
+            exit 1
+          fi
+          mkdir -p secrets
+          echo "$KEYSTORE_BASE64" | base64 -d > secrets/opencook-release.jks
+          {
+            echo "storeFile=secrets/opencook-release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+
+      - name: Build release APK
+        run: ./gradlew assembleRelease
+
+      - name: Read version from the built APK
+        id: apk
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          metadata=app/build/outputs/apk/release/output-metadata.json
+          name=$(jq -r '.elements[0].versionName' "$metadata")
+          code=$(jq -r '.elements[0].versionCode' "$metadata")
+          if [ "$name" != "$VERSION" ]; then
+            echo "::error::Gradle versionName '$name' does not match '$VERSION' (bump versionName/versionCode first)"
+            exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      # One manifest, one exact build: the app compares versionCode and verifies the
+      # SHA-256 before handing the file to the installer.
+      - name: Create update.json
+        env:
+          VERSION: ${{ steps.apk.outputs.name }}
+          VERSION_CODE: ${{ steps.apk.outputs.code }}
+        run: |
+          apk="app/build/outputs/apk/release/openCook-$VERSION-release.apk"
+          sha=$(sha256sum "$apk" | cut -d' ' -f1)
+          mkdir -p dist
+          cat > dist/update.json <<EOF
+          {
+            "version": "$VERSION",
+            "android": {
+              "versionCode": $VERSION_CODE,
+              "url": "https://github.com/SNBogdanov/openCook/releases/download/v$VERSION/openCook-$VERSION-release.apk",
+              "sha256": "$sha"
+            }
+          }
+          EOF
+          cat dist/update.json
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.apk.outputs.name }}
+        run: |
+          apk="app/build/outputs/apk/release/openCook-$VERSION-release.apk"
+          gh release create "v$VERSION" \
+            "$apk" \
+            dist/update.json \
+            --target "$GITHUB_SHA" \
+            --title "openCook $VERSION" \
+            --generate-notes

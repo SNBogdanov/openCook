@@ -20,6 +20,7 @@ package com.food.opencook.ui.review
 
 import android.content.Context
 import android.net.Uri
+import android.webkit.CookieManager
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -46,6 +47,8 @@ import com.food.opencook.util.TextFold
 import com.food.opencook.data.recipeimport.IngredientLineParser
 import com.food.opencook.data.recipeimport.TextRecipeDraft
 import com.food.opencook.data.remote.mapper.toMappedRecipe
+import com.food.opencook.data.remote.WebImageDownload
+import com.food.opencook.data.settings.ImageSearchEngines
 import com.food.opencook.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -151,6 +154,7 @@ data class EditableNutrition(
     val sugar: String? = null,
 )
 
+/** State of the "find a photo by recipe name" picker. */
 @HiltViewModel
 class ReviewViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -200,6 +204,10 @@ class ReviewViewModel @Inject constructor(
     private val serverBaseUrl: StateFlow<String?> =
         settings.serverUrl.map { it?.trimEnd('/') }
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Search engine for the in-app "search sites" photo browser. Device-local, never synced. */
+    val imageSearchEngine: StateFlow<String> = settings.imageSearchEngine
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ImageSearchEngines.DEFAULT)
 
     init {
         viewModelScope.launch {
@@ -418,6 +426,21 @@ class ReviewViewModel @Inject constructor(
     fun attachImage(index: Int, uri: Uri) {
         viewModelScope.launch {
             attachLocalImage(index, imageStore.saveFromUri(uri))
+        }
+    }
+
+    /** Attach a photo the user picked in the in-app site browser. */
+    fun applyWebImage(index: Int, pageUrl: String, url: String) {
+        viewModelScope.launch {
+            // Send what the page would send (Referer + cookies): hotlink protection otherwise
+            // answers 403 for an image the browser displayed fine.
+            val cookies = runCatching { CookieManager.getInstance().getCookie(url) }.getOrNull()
+            val bytes = WebImageDownload.download(url, referer = pageUrl, cookies = cookies)
+            if (bytes == null) {
+                _message.value = context.getString(R.string.image_search_error)
+                return@launch
+            }
+            attachLocalImage(index, imageStore.saveBytes(bytes))
         }
     }
 

@@ -713,4 +713,39 @@
     <string name="import_text_hint">Title, ingredients, steps…</string>
     <string name="import_text_action">Parse</string>
     <string name="import_text_not_recognized">Could not parse it: a title plus ingredients or steps are required.</string>
+    <!-- Find a dish photo by recipe name (Wikimedia Commons) -->
+    <string name="image_search_error">Could not load a photo</string>
+    <!-- In-app site browser for picking a photo -->
+    <string name="review_image_web_search">Search sites</string>
+    <string name="image_web_title">Photo from the web</string>
+    <string name="image_web_hint">Open a page with the dish and tap “Import this image”.</string>
+    <string name="image_web_import">Import this image</string>
+    <string name="image_web_choose">Choose an image</string>
+    <string name="image_web_no_image">No image found on this page</string>
+    <!-- Piece ingredients: −/+ counter -->
+    <string name="ingredient_decrease">One less</string>
+    <string name="ingredient_increase">One more</string>
+
+    <!-- Self-update from this fork's own GitHub releases -->
+    <string name="settings_update_check">Check for updates</string>
+    <string name="settings_update_subtitle">Installed version %1$s</string>
+    <string name="update_check_title">Updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_up_to_date">You are on the latest version.</string>
+    <string name="update_available_message">Version %1$s is available.</string>
+    <string name="update_downloading">Downloading the update…</string>
+    <string name="update_check_failed">Could not check for updates: %1$s</string>
+    <string name="update_download_failed">Could not download the update: %1$s</string>
+    <string name="update_install_failed">Could not start the installer: %1$s</string>
+    <string name="update_install">Install</string>
+    <string name="update_release_older">The published version %1$s is older than this build (%2$s).</string>
+    <string name="update_return_to_release_message">Version %1$s is published. Install it instead of this development build?</string>
+
+    <!-- Search engine for the in-app photo browser -->
+    <string name="settings_image_search">Photo search</string>
+    <string name="settings_image_search_title">Search engine for photos</string>
+    <string name="image_engine_bing">Bing</string>
+    <string name="image_engine_duckduckgo">DuckDuckGo</string>
+    <string name="image_engine_yandex">Yandex</string>
+    <string name="image_engine_google">Google</string>
 </resources>

@@ -20,10 +20,10 @@ package com.food.opencook.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,7 +34,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.Circle
-import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -53,8 +52,9 @@ import coil3.compose.AsyncImage
 import com.food.opencook.ui.theme.Spacing
 
 /**
- * Photo-forward recipe card: large image (with a warm placeholder + heart overlay when
- * liked), title and a meta line. [imageModel] is a Coil model (File / URL) or null.
+ * Photo-forward recipe card: large image (with a heart overlay when liked), title and a meta
+ * line. [imageModel] is a Coil model (File / URL) or null — a recipe without a photo gets no
+ * image area at all (no grey placeholder), so the card is just the text block.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -113,49 +113,48 @@ private fun CardContent(
     selected: Boolean?,
 ) {
     Column {
-        Box(Modifier.fillMaxWidth().height(imageHeight.dp)) {
-            if (imageModel != null) {
+        if (imageModel != null) {
+            Box(Modifier.fillMaxWidth().height(imageHeight.dp)) {
                 AsyncImage(
                     model = imageModel,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
-            } else {
-                Box(
-                    Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Icons.Outlined.Restaurant,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(40.dp),
-                    )
-                }
+                // The very badge the detail screen wears, in the same corner: a dish the household
+                // likes has to be recognisable as the same dish in the list and on its own page.
+                // It used to be a private white-on-black variant here, which read as a different
+                // mark and was the only place in the app painting a colour outside the theme.
+                if (liked) LikedBadge(Modifier.align(Alignment.TopStart))
+                if (selected != null) SelectionMark(selected, Modifier.align(Alignment.TopEnd))
             }
-            // The very badge the detail screen wears, in the same corner: a dish the household
-            // likes has to be recognisable as the same dish in the list and on its own page.
-            // It used to be a private white-on-black variant here, which read as a different
-            // mark and was the only place in the app painting a colour outside the theme.
-            if (liked) LikedBadge(Modifier.align(Alignment.TopStart))
-            if (selected != null) SelectionMark(selected, Modifier.align(Alignment.TopEnd))
         }
-        Column(Modifier.padding(Spacing.md)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (!subtitle.isNullOrBlank()) {
+        Row(
+            Modifier.padding(Spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
                 Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (!subtitle.isNullOrBlank()) {
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            // No photo means no image area at all; the badges move into the text row so a
+            // liked or picked dish is still marked.
+            if (imageModel == null) {
+                if (liked) LikedBadge()
+                if (selected != null) SelectionMark(selected)
             }
         }
     }

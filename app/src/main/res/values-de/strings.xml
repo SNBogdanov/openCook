@@ -711,4 +711,39 @@
     <string name="import_text_hint">Titel, Zutaten, Schritte…</string>
     <string name="import_text_action">Auswerten</string>
     <string name="import_text_not_recognized">Konnte nicht ausgewertet werden: Titel und mindestens Zutaten oder Schritte nötig.</string>
+    <!-- Gerichtsfoto über den Rezeptnamen suchen (Wikimedia Commons) -->
+    <string name="image_search_error">Foto konnte nicht geladen werden</string>
+    <!-- Website-Browser zum Auswählen eines Fotos -->
+    <string name="review_image_web_search">Auf Websites suchen</string>
+    <string name="image_web_title">Foto aus dem Netz</string>
+    <string name="image_web_hint">Öffne eine Seite mit dem Gericht und tippe auf „Bild übernehmen“.</string>
+    <string name="image_web_import">Bild übernehmen</string>
+    <string name="image_web_choose">Bild auswählen</string>
+    <string name="image_web_no_image">Kein Bild auf dieser Seite gefunden</string>
+    <!-- Stückzutaten: −/+ Zähler -->
+    <string name="ingredient_decrease">Eins weniger</string>
+    <string name="ingredient_increase">Eins mehr</string>
+
+    <!-- Selbst-Update aus den eigenen GitHub-Releases -->
+    <string name="settings_update_check">Nach Updates suchen</string>
+    <string name="settings_update_subtitle">Installierte Version %1$s</string>
+    <string name="update_check_title">Updates</string>
+    <string name="update_checking">Suche nach Updates…</string>
+    <string name="update_up_to_date">Die neueste Version ist installiert.</string>
+    <string name="update_available_message">Version %1$s ist verfügbar.</string>
+    <string name="update_downloading">Update wird heruntergeladen…</string>
+    <string name="update_check_failed">Update-Suche fehlgeschlagen: %1$s</string>
+    <string name="update_download_failed">Update konnte nicht geladen werden: %1$s</string>
+    <string name="update_install_failed">Installer konnte nicht gestartet werden: %1$s</string>
+    <string name="update_install">Installieren</string>
+    <string name="update_release_older">Die veröffentlichte Version %1$s ist älter als dieser Build (%2$s).</string>
+    <string name="update_return_to_release_message">Version %1$s ist veröffentlicht. Statt dieses Entwicklungs-Builds installieren?</string>
+
+    <!-- Suchmaschine für den Foto-Browser -->
+    <string name="settings_image_search">Fotosuche</string>
+    <string name="settings_image_search_title">Suchmaschine für Fotos</string>
+    <string name="image_engine_bing">Bing</string>
+    <string name="image_engine_duckduckgo">DuckDuckGo</string>
+    <string name="image_engine_yandex">Yandex</string>
+    <string name="image_engine_google">Google</string>
 </resources>

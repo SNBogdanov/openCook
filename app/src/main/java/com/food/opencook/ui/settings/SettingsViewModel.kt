@@ -32,6 +32,7 @@ import com.food.opencook.data.remote.dto.CreateHouseholdRequest
 import com.food.opencook.ui.mealplan.MealPlanSlots
 import com.food.opencook.data.remote.dto.PatchHouseholdRequest
 import com.food.opencook.data.settings.FontScales
+import com.food.opencook.data.settings.ImageSearchEngines
 import com.food.opencook.data.settings.SettingsRepository
 import com.food.opencook.sync.SyncClock
 import com.food.opencook.sync.SyncEngine
@@ -123,6 +124,16 @@ class SettingsViewModel @Inject constructor(
         settings.fontScale.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FontScales.DEFAULT)
 
     fun setFontScale(scale: Float) = viewModelScope.launch { settings.setFontScale(scale) }
+
+    /** Search engine for the in-app photo browser ("search sites"). Device-local. */
+    val imageSearchEngine: StateFlow<String> =
+        settings.imageSearchEngine.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            ImageSearchEngines.DEFAULT,
+        )
+
+    fun setImageSearchEngine(key: String) = viewModelScope.launch { settings.setImageSearchEngine(key) }
 
     /** Household-wide recipe content language (null = follow each device's system language). */
     val contentLanguage: StateFlow<String?> =

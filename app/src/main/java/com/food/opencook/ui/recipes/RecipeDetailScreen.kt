@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,6 +54,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AddShoppingCart
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.DataObject
@@ -63,6 +65,7 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Share
@@ -593,41 +596,111 @@ private fun IngredientsSection(data: RecipeWithDetails, targetServings: Double?,
         HorizontalDivider()
         Text(stringResource(R.string.review_ingredients), style = MaterialTheme.typography.titleMedium)
 
-        // Portions stepper — scales the displayed amounts (only if servings is known). Its
-        // number is the recipe's yield ("4 portions"), never the household's head count: a
-        // cake yields 12 pieces for any number of people at the table. A recipe whose yield is
-        // the fallback 1 (imported without one) moves in quarter steps, i.e. a multiplier
+        // Portions stepper — scales the displayed amounts. Its number is the recipe's yield
+        // ("4 portions"), never the household's head count: a cake yields 12 pieces for any
+        // number of people at the table. A recipe whose yield is unknown or the fallback 1
+        // (imported without one) moves in quarter steps, i.e. a multiplier
         // (1 → 1.25 → 1.5 → 1.75 → 2 …); a known yield moves in whole portions.
         val baseServings = data.recipe.servings?.takeIf { it > 0 }?.toDouble()
-        val effectiveServings = targetServings ?: baseServings ?: 1.0
-        if (baseServings != null) {
-            val step = if (baseServings <= 1.0) 0.25 else 1.0
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { onServings(effectiveServings - step) }, enabled = effectiveServings > step) {
-                    Text("−")
-                }
-                Text(portionsLabel(effectiveServings), style = MaterialTheme.typography.titleMedium)
-                OutlinedButton(onClick = { onServings(effectiveServings + step) }) { Text("+") }
+        val scaleBase = baseServings ?: 1.0
+        val effectiveServings = targetServings ?: scaleBase
+        val step = if (scaleBase <= 1.0) 0.25 else 1.0
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onClick = { onServings(effectiveServings - step) }, enabled = effectiveServings > step) {
+                Text("−")
             }
+            Text(portionsLabel(effectiveServings), style = MaterialTheme.typography.titleMedium)
+            OutlinedButton(onClick = { onServings(effectiveServings + step) }) { Text("+") }
         }
-        val factor = Numbers.scaleFor(data.recipe.servings, effectiveServings)
+        val factor = effectiveServings / scaleBase
         data.ingredients.sortedBy { it.position }.forEach { ing ->
-            // Larger text: you read ingredients from an arm's length while cooking. Rows that
-            // still keep their amount inside the name ("Творог, 350 г") scale too.
-            val line = Numbers.displayIngredientScaled(ing.quantity, ing.unit, ing.name, factor)
-            Text("• $line", style = MaterialTheme.typography.bodyLarge)
+            val baseQuantity = ing.quantity
+            val piece = baseQuantity != null && baseQuantity > 0 && Numbers.isPieceUnit(ing.unit)
+            if (piece) {
+                // Piece ingredients ("2 eggs") step one piece at a time: the whole recipe scales
+                // by the portions one piece represents (1 egg = scaleBase / 2 portions here).
+                val scaled = Numbers.scaleQuantity(baseQuantity, factor)
+                val servingsPerPiece = scaleBase / baseQuantity
+                PieceIngredientRow(
+                    quantity = Numbers.formatQuantity(scaled).orEmpty(),
+                    unit = ing.unit,
+                    name = ing.name,
+                    canDecrease = scaled != null && scaled > 1.0,
+                    onDecrease = {
+                        onServings(
+                            (effectiveServings - servingsPerPiece)
+                                .coerceAtLeast(RecipeDetailViewModel.MIN_PORTIONS),
+                        )
+                    },
+                    onIncrease = { onServings(effectiveServings + servingsPerPiece) },
+                )
+            } else {
+                // Larger text: you read ingredients from an arm's length while cooking. Rows that
+                // still keep their amount inside the name ("Творог, 350 г") scale too.
+                val line = Numbers.displayIngredientScaled(ing.quantity, ing.unit, ing.name, factor)
+                Text("• $line", style = MaterialTheme.typography.bodyLarge)
+            }
         }
     }
 }
 
-/** "4 порции" for whole counts, "1.25 порции" for a fractional multiplier. */
+/** "− 3 + шт Яйца": buttons on both sides of the count, the rest of the line follows. */
 @Composable
-private fun portionsLabel(value: Double): String =
-    if (value % 1.0 == 0.0) {
-        pluralStringResource(R.plurals.recipe_portions, value.toInt(), value.toInt())
-    } else {
-        stringResource(R.string.recipe_portions_fraction, Numbers.formatQuantity(value).orEmpty())
+private fun PieceIngredientRow(
+    quantity: String,
+    unit: String?,
+    name: String,
+    canDecrease: Boolean,
+    onDecrease: () -> Unit,
+    onIncrease: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("• ", style = MaterialTheme.typography.bodyLarge)
+        FilledTonalIconButton(
+            onClick = onDecrease,
+            enabled = canDecrease,
+            modifier = Modifier.size(32.dp),
+        ) {
+            Icon(
+                Icons.Outlined.Remove,
+                contentDescription = stringResource(R.string.ingredient_decrease),
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Text(
+            quantity,
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(min = 28.dp),
+        )
+        FilledTonalIconButton(onClick = onIncrease, modifier = Modifier.size(32.dp)) {
+            Icon(
+                Icons.Outlined.Add,
+                contentDescription = stringResource(R.string.ingredient_increase),
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Text(
+            listOfNotNull(unit?.takeIf { it.isNotBlank() }, name.takeIf { it.isNotBlank() })
+                .joinToString(" "),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f).padding(start = Spacing.xs),
+        )
     }
+}
+
+/** "4 порции" for whole counts, "1.33 порции" for a fractional multiplier. */
+@Composable
+private fun portionsLabel(value: Double): String {
+    // Stepping a piece may land on 1.3333… portions; keep the label readable while the state
+    // itself stays exact (otherwise "3 eggs + 1" would show as 3.99).
+    val shown = Math.round(value * 100.0) / 100.0
+    return if (shown % 1.0 == 0.0) {
+        pluralStringResource(R.plurals.recipe_portions, shown.toInt(), shown.toInt())
+    } else {
+        stringResource(R.string.recipe_portions_fraction, Numbers.formatQuantity(shown).orEmpty())
+    }
+}
 
 /** Numbered preparation steps, set in a comfortable cook-from-screen size. */
 @Composable

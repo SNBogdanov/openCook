@@ -769,4 +769,39 @@
     <string name="import_text_hint">العنوان والمكوّنات والخطوات…</string>
     <string name="import_text_action">تحليل</string>
     <string name="import_text_not_recognized">تعذّر التحليل: يلزم عنوان ومكوّنات أو خطوات.</string>
+    <!-- البحث عن صورة للطبق باسم الوصفة (ويكيميديا كومنز) -->
+    <string name="image_search_error">تعذّر تحميل الصورة</string>
+    <!-- متصفح المواقع لاختيار صورة -->
+    <string name="review_image_web_search">البحث في المواقع</string>
+    <string name="image_web_title">صورة من الإنترنت</string>
+    <string name="image_web_hint">افتح صفحة فيها الطبق واضغط «استيراد الصورة».</string>
+    <string name="image_web_import">استيراد الصورة</string>
+    <string name="image_web_choose">اختر صورة</string>
+    <string name="image_web_no_image">لم يُعثر على صورة في هذه الصفحة</string>
+    <!-- مكونات بالحبة: عدّاد −/+ -->
+    <string name="ingredient_decrease">واحد أقل</string>
+    <string name="ingredient_increase">واحد أكثر</string>
+
+    <!-- التحديث الذاتي من إصدارات GitHub الخاصة بالمشروع -->
+    <string name="settings_update_check">البحث عن تحديثات</string>
+    <string name="settings_update_subtitle">الإصدار المثبت %1$s</string>
+    <string name="update_check_title">التحديثات</string>
+    <string name="update_checking">جارٍ البحث عن تحديثات…</string>
+    <string name="update_up_to_date">لديك أحدث إصدار.</string>
+    <string name="update_available_message">الإصدار %1$s متاح.</string>
+    <string name="update_downloading">جارٍ تنزيل التحديث…</string>
+    <string name="update_check_failed">تعذّر البحث عن تحديثات: %1$s</string>
+    <string name="update_download_failed">تعذّر تنزيل التحديث: %1$s</string>
+    <string name="update_install_failed">تعذّر بدء برنامج التثبيت: %1$s</string>
+    <string name="update_install">تثبيت</string>
+    <string name="update_release_older">الإصدار المنشور %1$s أقدم من هذا البناء (%2$s).</string>
+    <string name="update_return_to_release_message">الإصدار %1$s منشور. هل تريد تثبيته بدل بناء التطوير هذا؟</string>
+
+    <!-- محرك البحث لمتصفح الصور -->
+    <string name="settings_image_search">البحث عن صور</string>
+    <string name="settings_image_search_title">محرك البحث عن الصور</string>
+    <string name="image_engine_bing">Bing</string>
+    <string name="image_engine_duckduckgo">DuckDuckGo</string>
+    <string name="image_engine_yandex">Yandex</string>
+    <string name="image_engine_google">Google</string>
 </resources>

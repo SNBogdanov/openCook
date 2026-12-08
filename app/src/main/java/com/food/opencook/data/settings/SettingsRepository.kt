@@ -81,6 +81,14 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[FONT_SCALE] = scale.coerceIn(FontScales.MIN, FontScales.MAX) }
     }
 
+    /** Search engine used by the in-app photo browser. Device-local, never synced. */
+    val imageSearchEngine: Flow<String> =
+        pref { ImageSearchEngines.normalize(it[IMAGE_SEARCH_ENGINE]) }
+
+    suspend fun setImageSearchEngine(key: String) {
+        dataStore.edit { it[IMAGE_SEARCH_ENGINE] = ImageSearchEngines.normalize(key) }
+    }
+
     /**
      * The user explicitly chose to use openCook on this device only — no server, no
      * household. Lets the app gate past onboarding without a household (offline-first).
@@ -336,6 +344,7 @@ class SettingsRepository @Inject constructor(
         val HOUSEHOLD_SIZE = intPreferencesKey("household_size")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val FONT_SCALE = floatPreferencesKey("font_scale")
+        val IMAGE_SEARCH_ENGINE = stringPreferencesKey("image_search_engine")
         val LOCAL_ONLY = booleanPreferencesKey("local_only")
         val SWIPE_HINT_SEEN_SHOPPING = booleanPreferencesKey("swipe_hint_seen_shopping")
         val SWIPE_HINT_SEEN_PANTRY = booleanPreferencesKey("swipe_hint_seen_pantry")
