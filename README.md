@@ -1,10 +1,17 @@
-&nbsp; <img src="fastlane/metadata/android/en-US/images/icon.png" alt="openCook logo" height="60"/> &nbsp;openCook [![CI](https://github.com/oliexdev/openCook/actions/workflows/ci.yml/badge.svg)](https://github.com/oliexdev/openCook/actions/workflows/ci.yml)
+&nbsp; <img src="fastlane/metadata/android/en-US/images/icon.png" alt="openCook logo" height="60"/> &nbsp;openCook [![CI](https://github.com/SNBogdanov/openCook/actions/workflows/ci.yml/badge.svg)](https://github.com/SNBogdanov/openCook/actions/workflows/ci.yml)
 =========
 Open-source recipe app that turns cookbook photos into recipes, plans your week and shares the shopping list.
 
-<a href="https://f-droid.org/repository/browse/?fdid=com.food.opencook" target="_blank">
-  <img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="80"/>
+<a href="https://github.com/SNBogdanov/openCook/releases/latest" target="_blank">
+  <img src="https://img.shields.io/badge/Download-GitHub%20Releases-2ea44f?style=for-the-badge&amp;logo=github" alt="Download from GitHub Releases" height="44"/>
 </a>
+
+> [!IMPORTANT]
+> **This repository is a fork of the original openCook by olie.xdev —
+> [github.com/oliexdev/openCook](https://github.com/oliexdev/openCook).** The fork ships under its own
+> application id (`io.github.snbogdanov.opencook`), so downloads, the `dev-build` and automatic updates
+> come **only from this repository's [releases](https://github.com/SNBogdanov/openCook/releases)** — not
+> from the upstream release page and not from F-Droid (which still distributes the original app).
 
 openCook is an open-source Android app (with an optional server you host yourself). Take a
 picture of a cookbook page and it becomes a tidy, editable recipe. Plan meals for the week,
@@ -12,8 +19,8 @@ build a shared shopping list everyone can tick off, and keep it all in sync at h
 sign-up, no tracking.
 
 > [!NOTE]
-> For the latest development state, install the latest [openCook dev](https://github.com/oliexdev/openCook/releases/tag/dev-build) build from the [GitHub release page](https://github.com/oliexdev/openCook/releases) or build it yourself from source (see **Building & Running** below).
-> Please be aware that the development version, may contain bugs, and will not receive automatic updates.
+> For the latest development state, install the latest [openCook dev](https://github.com/SNBogdanov/openCook/releases/tag/dev-build) build from this fork's [GitHub release page](https://github.com/SNBogdanov/openCook/releases) or build it yourself from source (see **Building & Running** below).
+> The development build may contain bugs; Settings → **Check for updates** installs the published release over it.
 
 # Summary :clipboard:
 
@@ -124,12 +131,13 @@ network, and family members join with a simple invite code.
 
 # Donations :heart:
 
-If you would like to support this project's further development, the creator of this project or the continuous maintenance of this project, feel free to donate via [![PayPal Donation](https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=H5KSTQA6TKTE4&source=url) or become a [![GitHub Sponsor](https://img.shields.io/badge/sponsor-30363D?style=for-the-badge&logo=GitHub-Sponsors&logoColor=#white)](https://github.com/sponsors/oliexdev). Your donation is highly appreciated. Thank you!
+openCook is developed upstream by olie.xdev. If you would like to support the project's further development, the creator of the original project or its continuous maintenance, feel free to donate via [![PayPal Donation](https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=H5KSTQA6TKTE4&source=url) or become a [![GitHub Sponsor](https://img.shields.io/badge/sponsor-30363D?style=for-the-badge&logo=GitHub-Sponsors&logoColor=#white)](https://github.com/sponsors/oliexdev). Your donation is highly appreciated. Thank you!
 
 # Contributing :+1:
 
-Found a bug, have an idea, or a question? Please open an issue or comment on an existing one. To
-contribute code, fork the repository and send a pull request.
+Found a bug in this fork, have an idea, or a question? Open an issue in **this** repository. Fixes that
+belong to the app itself are welcome as pull requests here; the upstream project
+([oliexdev/openCook](https://github.com/oliexdev/openCook)) takes its own contributions separately.
 
 # Screenshots :eyes:
 

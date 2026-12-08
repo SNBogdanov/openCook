@@ -709,12 +709,14 @@
     <string name="settings_font_size_larger">Plus grand</string>
     <string name="settings_font_size_largest">Très grand</string>
     <string name="settings_about">À propos d’openCook</string>
-    <string name="about_intro">openCook est un logiciel libre. Il fonctionne sans compte, sans cloud et sans traçage — vos recettes restent sur vos appareils.</string>
+    <string name="about_intro">openCook est un logiciel libre. Il fonctionne sans compte, sans cloud et sans traçage — vos recettes restent sur vos appareils. Cette compilation est un fork du projet openCook d\'origine.</string>
     <string name="about_version">Version</string>
     <string name="about_license">Licence</string>
     <string name="about_license_subtitle">GNU General Public License v3.0</string>
     <string name="about_source">Code source</string>
-    <string name="about_source_subtitle">github.com/oliexdev/openCook</string>
+    <string name="about_source_subtitle">github.com/SNBogdanov/openCook</string>
+    <string name="about_fork">Projet d\'origine</string>
+    <string name="about_fork_subtitle">github.com/oliexdev/openCook</string>
     <string name="about_privacy">Confidentialité</string>
     <string name="about_privacy_subtitle">Pas de compte, pas de cloud, pas de traçage. La synchronisation reste sur votre propre réseau.</string>
     <string name="about_support">Soutenir le projet</string>

@@ -7,10 +7,10 @@ optional server you host at home adds photo scanning and browser import.
 
 ## Install the app
 
-Install it from [F-Droid](https://f-droid.org/packages/com.food.opencook/) — that's the recommended
-way, since it updates the app for you. Alternatively grab the signed `.apk` from a
-[GitHub release](https://github.com/oliexdev/openCook/releases) or
-[build it from source](../developer/building.md). Either way you need Android 11 (API 30) or newer.
+Install the signed `.apk` from this fork's [GitHub releases](https://github.com/SNBogdanov/openCook/releases),
+or [build it from source](../developer/building.md); after that, Settings → **Check for updates**
+keeps it up to date. F-Droid distributes the *original* openCook under a different application id, so
+it does not install or update this fork. Either way you need Android 11 (API 30) or newer.
 
 ## First launch
 

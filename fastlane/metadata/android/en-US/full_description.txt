@@ -15,3 +15,7 @@ Features:
 * Available in English, German and French
 
 openCook is free software licensed under the GPLv3.
+
+This build is a fork of the original openCook project by olie.xdev
+(https://github.com/oliexdev/openCook). The source of this fork lives at
+https://github.com/SNBogdanov/openCook.

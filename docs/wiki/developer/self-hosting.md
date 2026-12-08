@@ -183,8 +183,10 @@ archives off-box). For Docker, mount a host dir / NAS at the backup path and `ch
 
 ## App updates
 
-openCook has no in-app updater. Get the app from F-Droid (auto-updates) or from the GitHub
-releases. Release steps are in [Building → Releasing](building.md#releasing).
+The app updates itself from this fork's GitHub releases: **Settings → Check for updates** reads
+`update.json` from the latest release, verifies the APK's SHA-256 and hands it to the installer.
+Nothing goes through a store (F-Droid still ships the original app under a different application id).
+Release steps are in [Building → Releasing](building.md#releasing).
 
 ## Security notes
 

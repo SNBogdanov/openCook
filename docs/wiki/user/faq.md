@@ -33,10 +33,11 @@ Facts database the first time you scan a new product.)
 No. openCook is free and open source (GPL v3).
 
 ### Where do I get it?
-From [F-Droid](https://f-droid.org/packages/com.food.opencook/) — that's the recommended way, it
-keeps the app updated for you. Signed APKs are also attached to every
-[GitHub release](https://github.com/oliexdev/openCook/releases), and you can always
-[build it from source](../developer/building.md). It is not on the Play Store.
+Signed APKs are attached to every [GitHub release](https://github.com/SNBogdanov/openCook/releases) of
+this fork, and Settings → **Check for updates** downloads and installs the latest one. You can also
+[build it from source](../developer/building.md). It is not on the Play Store: F-Droid still
+distributes the *original* openCook under a different application id, so it neither installs nor
+updates this fork.
 
 ### The AI got something wrong. Can I fix it?
 Yes — every scanned recipe opens in a **Review** screen before it's saved, where you can correct

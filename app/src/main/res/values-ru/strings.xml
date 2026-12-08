@@ -724,12 +724,14 @@
     <string name="settings_font_size_larger">Крупнее</string>
     <string name="settings_font_size_largest">Самый крупный</string>
     <string name="settings_about">Об openCook</string>
-    <string name="about_intro">openCook — свободное программное обеспечение. Он работает без учётной записи, без облака и без слежки — ваши рецепты остаются на ваших устройствах.</string>
+    <string name="about_intro">openCook — свободное программное обеспечение. Он работает без учётной записи, без облака и без слежки — ваши рецепты остаются на ваших устройствах. Эта сборка — форк оригинального openCook.</string>
     <string name="about_version">Версия</string>
     <string name="about_license">Лицензия</string>
     <string name="about_license_subtitle">GNU General Public License v3.0</string>
     <string name="about_source">Исходный код</string>
-    <string name="about_source_subtitle">github.com/oliexdev/openCook</string>
+    <string name="about_source_subtitle">github.com/SNBogdanov/openCook</string>
+    <string name="about_fork">Оригинальный проект</string>
+    <string name="about_fork_subtitle">github.com/oliexdev/openCook</string>
     <string name="about_privacy">Конфиденциальность</string>
     <string name="about_privacy_subtitle">Без учётной записи, без облака, без слежки. Синхронизация остаётся в вашей сети.</string>
     <string name="about_support">Поддержать проект</string>

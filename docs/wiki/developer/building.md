@@ -31,8 +31,9 @@ The SDK location goes in `local.properties` (`sdk.dir=…`), which is git-ignore
 
 ## Releasing
 
-Releases go out via GitHub releases; F-Droid picks up new tags automatically. The app also ships
-its own updater, which reads `update.json` from the latest release (see below).
+Releases go out via this fork's GitHub releases; F-Droid is not involved, because it builds the
+original openCook under its own application id (`com.food.opencook`). The app also ships its own
+updater, which reads `update.json` from the latest release (see below).
 
 **Versioning.** `versionName` is `MAJOR.MINOR.PATCH`; `versionCode` is derived from it in
 `app/build.gradle.kts` (`versionCodeFromName`: `1.0.2` → 1_000_002), the same scheme iptvs
@@ -69,9 +70,10 @@ release. A published version is never reused.
 installer through a `FileProvider`. A `debug` build also offers "Return to release" when the
 published version is equal (same application id, same signing key).
 
-F-Droid builds the release variant reproducibly from the tags and ships the signed APK — the
-recipe lives upstream at
-[fdroiddata/metadata/com.food.opencook.yml](https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/com.food.opencook.yml).
+F-Droid is not involved: it builds the *original* openCook under its own application id
+(`com.food.opencook`) from the upstream recipe
+([fdroiddata/metadata/com.food.opencook.yml](https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/com.food.opencook.yml)),
+and its builds neither install nor update this fork (`io.github.snbogdanov.opencook`).
 
 (A CI workflow also publishes a rolling debug APK as the `dev-build` prerelease on every push to
 `main`; see `.github/workflows/ci.yml`.)
