@@ -38,6 +38,23 @@ val sharedDebugKeystore: File? = run {
     File(path).takeIf { it.exists() }
 }
 
+// The version this build carries: **the next patch after the last release**, bumped right
+// after publishing (see docs/wiki/developer/building.md → "Releasing"). A published version
+// is never reused, so the release publishes this name as-is instead of bumping again.
+val appVersionName = "1.0.0"
+
+/**
+ * Android's versionCode is derived from the version name, the same scheme iptvs uses
+ * (`1.0.2` → 1_000_002): a release then always upgrades every earlier install, and a plain
+ * incrementing counter cannot drift below a previously shipped code.
+ */
+fun versionCodeFromName(name: String): Int {
+    val parts = name.split('.')
+    require(parts.size == 3) { "Version name must be MAJOR.MINOR.PATCH, got '$name'" }
+    val (major, minor, patch) = parts.map { it.toInt() }
+    return major * 1_000_000 + minor * 1_000 + patch
+}
+
 android {
     namespace = "com.food.opencook"
     // compileSdk/targetSdk 37 (Android 17). Targeting 37 gates all LAN traffic behind the
@@ -60,8 +77,8 @@ android {
         applicationId = "io.github.snbogdanov.opencook"
         minSdk = 30
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.4"
+        versionCode = versionCodeFromName(appVersionName)
+        versionName = appVersionName
 
         // Hilt-aware runner for the store screenshots (androidTest StoreScreenshotTest).
         testInstrumentationRunner = "com.food.opencook.ScreenshotTestRunner"
@@ -161,7 +178,6 @@ ksp {
 
 // Predictable APK filenames for GitHub releases / F-Droid: openCook-debug.apk and
 // openCook-<versionName>-release.apk.
-val appVersionName = android.defaultConfig.versionName
 androidComponents {
     onVariants { variant ->
         variant.outputs.forEach { output ->

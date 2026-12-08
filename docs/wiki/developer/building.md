@@ -31,25 +31,47 @@ The SDK location goes in `local.properties` (`sdk.dir=…`), which is git-ignore
 
 ## Releasing
 
-Releases go out via GitHub releases and F-Droid — there is no in-app updater.
+Releases go out via GitHub releases; F-Droid picks up new tags automatically. The app also ships
+its own updater, which reads `update.json` from the latest release (see below).
 
-1. **Bump the version.** In `app/build.gradle.kts` raise `versionCode` (and usually `versionName`)
-   for every release.
+**Versioning.** `versionName` is `MAJOR.MINOR.PATCH`; `versionCode` is derived from it in
+`app/build.gradle.kts` (`versionCodeFromName`: `1.0.2` → 1_000_002), the same scheme iptvs
+uses. A release therefore always upgrades every earlier install, and a counter can never drift
+below a shipped code.
 
-2. **Build a signed release APK.** Signing is wired in `app/build.gradle.kts` from a
-   git-ignored `keystore.properties` at the repo root (`storeFile=secrets/opencook-release.jks`,
+**The version is already the next patch.** Right after publishing a release the patch is bumped
+once (`1.0.0` → `1.0.1`) and every iteration build carries it; the next release publishes
+**that** version without bumping again. Bump only if the current name equals the last published
+release. A published version is never reused.
+
+1. **Full gate.** `./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug`.
+
+2. **Signing.** Signing is wired in `app/build.gradle.kts` from a git-ignored
+   `keystore.properties` at the repo root (`storeFile=secrets/opencook-release.jks`,
    `storePassword`, `keyAlias`, `keyPassword`; same layout as iptvs and tremotesf). Debug builds
    use the same key when the file is present, so an iteration build installs over the release one.
-   Without it the release build is unsigned.
-   ```bash
-   ./gradlew assembleRelease   # → app/build/outputs/apk/release/openCook-<versionName>-release.apk
-   ```
+   Without it the release build is unsigned and the release workflow refuses to run.
 
-3. **Tag and publish.** Tag the commit `v<versionName>` and attach the signed
-   `openCook-<versionName>-release.apk` to the GitHub release. F-Droid picks up new tags
-   automatically (`UpdateCheckMode: Tags`), builds the release variant reproducibly and ships your
-   signed APK — the recipe lives upstream at
-   [fdroiddata/metadata/com.food.opencook.yml](https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/com.food.opencook.yml).
+3. **Tag and publish.** Use the Release workflow (`.github/workflows/release.yml`): push a
+   `v<versionName>` tag, or run it manually with the version as input (it creates the tag). The
+   workflow builds the signed `openCook-<versionName>-release.apk`, fails if Gradle's
+   `versionName` does not match the tag, and attaches the APK plus `update.json`
+   (`version`, `versionCode`, `url`, `sha256`) to the release. Repository secrets:
+   `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
+   `ANDROID_KEY_PASSWORD`.
+
+4. **Bump the patch immediately after publishing** and commit it (`appVersionName = "1.0.1"`),
+   so the next iteration build is already the next release.
+
+**In-app updates.** `data/update/UpdateChecker.kt` reads
+`https://github.com/SNBogdanov/openCook/releases/latest/download/update.json`, compares
+`versionCode`, downloads the APK and verifies its SHA-256 before handing it to Android's
+installer through a `FileProvider`. A `debug` build also offers "Return to release" when the
+published version is equal (same application id, same signing key).
+
+F-Droid builds the release variant reproducibly from the tags and ships the signed APK — the
+recipe lives upstream at
+[fdroiddata/metadata/com.food.opencook.yml](https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/com.food.opencook.yml).
 
 (A CI workflow also publishes a rolling debug APK as the `dev-build` prerelease on every push to
 `main`; see `.github/workflows/ci.yml`.)
