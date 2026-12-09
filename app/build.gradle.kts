@@ -41,7 +41,7 @@ val sharedDebugKeystore: File? = run {
 // The version this build carries: **the next patch after the last release**, bumped right
 // after publishing (see docs/wiki/developer/building.md → "Releasing"). A published version
 // is never reused, so the release publishes this name as-is instead of bumping again.
-val appVersionName = "1.0.1"
+val appVersionName = "1.0.2"
 
 /**
  * Android's versionCode is derived from the version name, the same scheme iptvs uses
