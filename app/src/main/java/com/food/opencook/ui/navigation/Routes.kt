@@ -32,6 +32,7 @@ object Routes {
 
     /** Settings sub-pages. The Settings tab itself is a hub of these. */
     const val SETTINGS_HOUSEHOLD = "settings/household"
+    const val SETTINGS_CATEGORIES = "settings/categories"
     const val SETTINGS_SYNC = "settings/sync"
     const val SETTINGS_APPEARANCE = "settings/appearance"
     const val SETTINGS_ABOUT = "settings/about"
@@ -96,6 +97,6 @@ object Routes {
     val fullScreenRoutes = setOf(
         CAMERA, REVIEW_CAMERA, REVIEW, RECIPE_DETAIL, EDIT, BARCODE_SCAN, PLAN_PICK,
         BACKUP, RETROSPECT, DISCOVER, DISCOVER_WEB,
-        SETTINGS_HOUSEHOLD, SETTINGS_SYNC, SETTINGS_APPEARANCE, SETTINGS_ABOUT,
+        SETTINGS_HOUSEHOLD, SETTINGS_CATEGORIES, SETTINGS_SYNC, SETTINGS_APPEARANCE, SETTINGS_ABOUT,
     )
 }

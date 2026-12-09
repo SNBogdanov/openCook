@@ -25,6 +25,8 @@ import androidx.lifecycle.viewModelScope
 import com.food.opencook.R
 import com.food.opencook.data.LocalDataWiper
 import com.food.opencook.data.backup.BackupSettings
+import com.food.opencook.data.discovery.LanAddress
+import com.food.opencook.data.discovery.LanMonitor
 import com.food.opencook.data.local.dao.RecipeDao
 import com.food.opencook.data.remote.BaseUrlInterceptor
 import com.food.opencook.data.remote.SyncApi
@@ -34,9 +36,11 @@ import com.food.opencook.data.remote.dto.PatchHouseholdRequest
 import com.food.opencook.data.settings.FontScales
 import com.food.opencook.data.settings.ImageSearchEngines
 import com.food.opencook.data.settings.SettingsRepository
+import com.food.opencook.repository.RecipeRepository
 import com.food.opencook.sync.SyncClock
 import com.food.opencook.sync.SyncEngine
 import com.food.opencook.sync.SyncTrigger
+import com.food.opencook.util.RecipeCategories
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,16 +63,21 @@ data class SettingsUiState(
     val householdCode: String = "",
 )
 
+/** Long enough for "Воскресный обед на всю семью", short enough for a chip. */
+private const val MAX_CATEGORY_LABEL = 32
+
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settings: SettingsRepository,
     private val syncApi: SyncApi,
     private val syncEngine: SyncEngine,
+    private val lanMonitor: LanMonitor,
     private val wiper: LocalDataWiper,
     private val syncClock: SyncClock,
     private val syncTrigger: SyncTrigger,
     private val recipeDao: RecipeDao,
+    private val recipeRepository: RecipeRepository,
     private val baseUrlInterceptor: BaseUrlInterceptor,
     backupSettings: BackupSettings,
 ) : ViewModel() {
@@ -117,6 +126,21 @@ class SettingsViewModel @Inject constructor(
 
     fun setP2pEnabled(enabled: Boolean) = viewModelScope.launch { settings.setP2pEnabled(enabled) }
 
+    /** Wi-Fi/Ethernet networks in which sync may run. Empty = any network. */
+    val syncNetworks: StateFlow<Set<String>> =
+        settings.syncNetworks.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    /** `gateway/prefix` keys of the networks this phone is on right now. */
+    fun currentNetworkKeys(): Set<String> = lanMonitor.currentNetworkKeys()
+
+    fun allowCurrentNetwork() = viewModelScope.launch {
+        settings.setSyncNetworks(settings.syncNetworksOnce() + lanMonitor.currentNetworkKeys())
+    }
+
+    fun removeSyncNetwork(key: String) = viewModelScope.launch {
+        settings.setSyncNetworks(settings.syncNetworksOnce() - key)
+    }
+
     fun setDynamicColor(enabled: Boolean) = viewModelScope.launch { settings.setDynamicColor(enabled) }
 
     /** Text size factor, on top of the device's own font scale. Device-local, never synced. */
@@ -134,6 +158,64 @@ class SettingsViewModel @Inject constructor(
         )
 
     fun setImageSearchEngine(key: String) = viewModelScope.launch { settings.setImageSearchEngine(key) }
+
+    /** Household-defined recipe categories; the eight built-ins stay fixed. */
+    val recipeCategories: StateFlow<List<RecipeCategories.CustomCategory>> =
+        settings.recipeCategories.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            emptyList(),
+        )
+
+    private fun cleanCategoryLabel(label: String): String =
+        label.trim().filterNot { it.isISOControl() }.take(MAX_CATEGORY_LABEL)
+
+    fun addRecipeCategory(label: String) {
+        val clean = cleanCategoryLabel(label)
+        if (clean.isEmpty()) return
+        viewModelScope.launch {
+            if (labelTaken(clean, exceptKey = null)) return@launch
+            settings.setRecipeCategories(
+                settings.recipeCategoriesOnce() +
+                    RecipeCategories.CustomCategory(RecipeCategories.newCustomKey(), clean),
+            )
+            publishHouseholdSettings()
+        }
+    }
+
+    fun renameRecipeCategory(key: String, label: String) {
+        val clean = cleanCategoryLabel(label)
+        if (clean.isEmpty() || RecipeCategories.isBuiltIn(key)) return
+        viewModelScope.launch {
+            if (labelTaken(clean, exceptKey = key)) return@launch
+            settings.setRecipeCategories(
+                settings.recipeCategoriesOnce().map {
+                    if (it.key == key) it.copy(label = clean) else it
+                },
+            )
+            publishHouseholdSettings()
+        }
+    }
+
+    /** Deleting also strips the key from every recipe, so no orphan `custom:` labels remain. */
+    fun deleteRecipeCategory(key: String) {
+        if (RecipeCategories.isBuiltIn(key)) return
+        viewModelScope.launch {
+            recipeRepository.removeCategoryFromAll(key)
+            settings.setRecipeCategories(settings.recipeCategoriesOnce().filterNot { it.key == key })
+            publishHouseholdSettings()
+        }
+    }
+
+    /** Labels must be unambiguous against both the household's own and the built-in ones. */
+    private suspend fun labelTaken(label: String, exceptKey: String?): Boolean {
+        if (settings.recipeCategoriesOnce().any { it.key != exceptKey && it.label.equals(label, ignoreCase = true) }) {
+            return true
+        }
+        return RecipeCategories.KEYS.any {
+            context.getString(RecipeCategories.labelRes(it)).equals(label, ignoreCase = true)
+        }
+    }
 
     /** Household-wide recipe content language (null = follow each device's system language). */
     val contentLanguage: StateFlow<String?> =
@@ -213,7 +295,15 @@ class SettingsViewModel @Inject constructor(
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
 
-    fun saveServerUrl(url: String) = viewModelScope.launch { settings.setServerUrl(url) }
+    fun saveServerUrl(url: String) = viewModelScope.launch {
+        settings.setServerUrl(resolveLanUrl(url))
+    }
+
+    /**
+     * Save a LAN server by its address, not by the mDNS name it was discovered under.
+     * See [LanAddress.resolve] for why.
+     */
+    private suspend fun resolveLanUrl(raw: String): String = LanAddress.resolve(raw)
 
     /**
      * Person count is household-wide: cache it locally for instant UI/offline use,
@@ -237,7 +327,7 @@ class SettingsViewModel @Inject constructor(
      * The next sync round pushes the whole message log up.
      */
     fun attachServer(rawUrl: String) {
-        val url = rawUrl.trim().ifEmpty { return }
+        val input = rawUrl.trim().ifEmpty { return }
             .let { if (it.startsWith("http://") || it.startsWith("https://")) it else "http://$it" }
         viewModelScope.launch {
             _busy.update { true }
@@ -248,6 +338,7 @@ class SettingsViewModel @Inject constructor(
                 _busy.update { false }
                 return@launch
             }
+            val url = resolveLanUrl(input)
             baseUrlInterceptor.setBaseUrl(url)
             runCatching {
                 syncApi.createHousehold(

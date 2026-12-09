@@ -75,6 +75,41 @@ class LanMonitor @Inject constructor(
         ).isNotEmpty()
     }
 
+    /** One-shot: is a Wi-Fi/Ethernet link up right now (VPN alone does not count)?
+     *  A failed round while this is false means "not at home", not "server broken". */
+    fun isOnLocalWifi(): Boolean {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            ?: return true
+        return cm.matching(
+            NetworkCapabilities.TRANSPORT_WIFI,
+            NetworkCapabilities.TRANSPORT_ETHERNET,
+        ).isNotEmpty()
+    }
+
+    /**
+     * The connected Wi-Fi/Ethernet links as stable `gateway/prefix` keys
+     * ("192.168.1.1/24"). This is the permission-free way to tell one Wi-Fi network
+     * from another: the SSID needs location permission, the gateway does not.
+     * Used by the "sync only in these networks" setting.
+     */
+    fun currentNetworkKeys(): Set<String> {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            ?: return emptySet()
+        return cm.allNetworks.mapNotNull { network ->
+            val caps = cm.getNetworkCapabilities(network) ?: return@mapNotNull null
+            if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
+                !caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+            ) {
+                return@mapNotNull null
+            }
+            val link = cm.getLinkProperties(network) ?: return@mapNotNull null
+            val prefix = link.linkAddresses.firstOrNull()?.prefixLength ?: return@mapNotNull null
+            val gateway = link.routes.firstOrNull { it.isDefaultRoute }?.gateway?.hostAddress
+                ?: link.dhcpServerAddress?.hostAddress ?: return@mapNotNull null
+            "$gateway/$prefix"
+        }.toSet()
+    }
+
     /**
      * Emits whether at least one network with any of [transports] is up, live-updated.
      *

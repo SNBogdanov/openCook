@@ -21,6 +21,7 @@ package com.food.opencook.data.discovery
 import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
+import android.util.Log
 import android.net.wifi.WifiManager
 import android.os.Build
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -102,7 +103,12 @@ class ServerDiscovery @Inject constructor(
 
         fun store(info: NsdServiceInfo) {
             if (info.serviceName == ownServiceName) return
-            val host = info.hostAddressString() ?: return
+            val host = info.hostAddressString()
+            if (host == null) {
+                Log.w(TAG, "resolved '${info.serviceName}' without a host address")
+                return
+            }
+            Log.d(TAG, "resolved '${info.serviceName}' at $host:${info.port} role=${info.role()}")
             val entry = DiscoveredServer(info.serviceName, host, info.port, info.role())
             synchronized(found) { found[info.serviceName] = entry }
             emit()
@@ -111,29 +117,45 @@ class ServerDiscovery @Inject constructor(
         fun resolve(serviceInfo: NsdServiceInfo) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 val cb = object : NsdManager.ServiceInfoCallback {
-                    override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) {}
+                    override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) {
+                        Log.w(TAG, "resolve callback registration failed for '${serviceInfo.serviceName}': $errorCode")
+                    }
                     override fun onServiceInfoCallbackUnregistered() {}
                     override fun onServiceLost() {}
                     override fun onServiceUpdated(info: NsdServiceInfo) = store(info)
                 }
                 infoCallbacks += cb
                 runCatching { nsdManager.registerServiceInfoCallback(serviceInfo, executor, cb) }
+                    .onFailure { Log.w(TAG, "registerServiceInfoCallback threw for '${serviceInfo.serviceName}'", it) }
             } else {
                 // A ResolveListener must NOT be reused concurrently -> one per service.
                 @Suppress("DEPRECATION")
                 nsdManager.resolveService(serviceInfo, object : NsdManager.ResolveListener {
-                    override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {}
+                    override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
+                        Log.w(TAG, "resolve failed for '${serviceInfo.serviceName}': $errorCode")
+                    }
                     override fun onServiceResolved(info: NsdServiceInfo) = store(info)
                 })
             }
         }
 
         val discoveryListener = object : NsdManager.DiscoveryListener {
-            override fun onDiscoveryStarted(serviceType: String) {}
+            override fun onDiscoveryStarted(serviceType: String) {
+                Log.d(TAG, "discovery started for $serviceType")
+            }
             override fun onDiscoveryStopped(serviceType: String) {}
-            override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) {}
+            override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) {
+                Log.w(TAG, "start discovery failed for $serviceType: $errorCode")
+            }
             override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) {}
-            override fun onServiceFound(serviceInfo: NsdServiceInfo) = resolve(serviceInfo)
+            override fun onServiceFound(serviceInfo: NsdServiceInfo) {
+                // Skip our own advertisement before resolving it: resolving a service that
+                // this very process registered fails with FAILURE_ALREADY_ACTIVE and only
+                // adds noise to the window.
+                if (serviceInfo.serviceName == ownServiceName) return
+                Log.d(TAG, "found '${serviceInfo.serviceName}' (${serviceInfo.serviceType})")
+                resolve(serviceInfo)
+            }
             override fun onServiceLost(serviceInfo: NsdServiceInfo) {
                 synchronized(found) { found.remove(serviceInfo.serviceName) }
                 emit()
@@ -175,15 +197,25 @@ class ServerDiscovery @Inject constructor(
         // Short-circuit on the first non-empty peer set instead of always sitting out
         // the full window — one reachable peer is enough for a converging exchange,
         // and this keeps the sync round snappy while the server is off.
-        return withTimeoutOrNull(timeoutMs) {
-            discover()
-                .map { list -> list.filter { it.role == DiscoveredRole.PEER } }
-                .firstOrNull { it.isNotEmpty() }
-        } ?: emptyList()
+        //
+        // mDNS is lossy: a single empty window happens on real phones (seen on the Note,
+        // where one round reported "no connection" while the peer was advertising). The
+        // second attempt costs one more window and turns that into a successful round.
+        repeat(2) { attempt ->
+            val peers = withTimeoutOrNull(timeoutMs) {
+                discover()
+                    .map { list -> list.filter { it.role == DiscoveredRole.PEER } }
+                    .firstOrNull { it.isNotEmpty() }
+            } ?: emptyList()
+            Log.d(TAG, "peer discovery attempt ${attempt + 1}: ${peers.size} within ${timeoutMs}ms ${peers.map { it.name }}")
+            if (peers.isNotEmpty()) return peers
+        }
+        return emptyList()
     }
 
     private companion object {
         const val SERVICE_TYPE = "_opencook._tcp."
+        const val TAG = "OpenCookDiscovery"
     }
 }
 

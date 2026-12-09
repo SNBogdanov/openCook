@@ -107,6 +107,9 @@ data class HouseholdSettings(
     /** Whether the planner fills new days of the week plan by itself. null = a peer/server
      *  that predates the option → keep the local value (default on). */
     @SerialName("auto_plan") val autoPlan: Boolean? = null,
+    /** The household's own recipe categories as a JSON array (`[{"key","label"}]`); the
+     *  built-in ones are implicit. null = a peer/server that predates custom categories. */
+    @SerialName("recipe_categories") val recipeCategories: String? = null,
 )
 
 /** Returned to the device that creates/joins — carries the sync credential. */

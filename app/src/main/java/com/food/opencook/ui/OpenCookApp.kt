@@ -94,6 +94,7 @@ import com.food.opencook.ui.scan.ScanViewModel
 import com.food.opencook.ui.settings.AboutScreen
 import com.food.opencook.ui.settings.AppearanceSettingsScreen
 import com.food.opencook.ui.settings.HouseholdSettingsScreen
+import com.food.opencook.ui.settings.RecipeCategoriesScreen
 import com.food.opencook.ui.settings.SettingsScreen
 import com.food.opencook.ui.settings.SyncSettingsScreen
 import com.food.opencook.ui.shoppinglist.ShoppingHubScreen
@@ -374,7 +375,13 @@ private fun AppNavHost(
             )
         }
         composable(Routes.SETTINGS_HOUSEHOLD) {
-            HouseholdSettingsScreen(onBack = { navController.popBackStack() })
+            HouseholdSettingsScreen(
+                onBack = { navController.popBackStack() },
+                onOpenCategories = { navController.navigate(Routes.SETTINGS_CATEGORIES) },
+            )
+        }
+        composable(Routes.SETTINGS_CATEGORIES) {
+            RecipeCategoriesScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.SETTINGS_SYNC) {
             SyncSettingsScreen(onBack = { navController.popBackStack() })

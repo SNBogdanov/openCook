@@ -739,6 +739,33 @@
     <string name="ingredient_decrease">Uno menos</string>
     <string name="ingredient_increase">Uno más</string>
 
+    <!-- Categorías de recetas del hogar -->
+    <string name="recipe_categories_title">Categorías de recetas</string>
+    <string name="recipe_categories_intro">Las ocho categorías integradas se quedan como están: la importación, la IA y el planificador dependen de ellas. Añade las tuyas para todo el hogar; se sincronizan en todos los dispositivos.</string>
+    <string name="recipe_categories_builtin">Integrada</string>
+    <string name="recipe_categories_empty">Todavía no hay categorías propias</string>
+    <string name="recipe_categories_add">Añadir categoría</string>
+    <string name="recipe_categories_rename">Renombrar categoría</string>
+    <string name="recipe_categories_name">Nombre</string>
+    <string name="recipe_categories_duplicate">Ese nombre ya está en uso</string>
+    <string name="recipe_categories_delete">Eliminar categoría</string>
+    <string name="recipe_categories_delete_title">¿Eliminar la categoría?</string>
+    <string name="recipe_categories_delete_text">«%1$s» desaparece de los selectores y se quita de todas las recetas que la usan. Se sincroniza con todo el hogar.</string>
+    <string name="recipe_categories_delete_confirm">Eliminar</string>
+    <string name="recipe_categories_count">Propias: %1$d</string>
+    <string name="settings_recipe_categories_hint">Tus propias categorías para la familia</string>
+
+    <!-- Redes permitidas para la sincronización -->
+    <string name="settings_sync_networks">Redes de sincronización</string>
+    <string name="settings_sync_networks_any">Cualquier red Wi-Fi</string>
+    <string name="settings_sync_networks_count">Redes: %1$d</string>
+    <string name="sync_networks_intro">La sincronización solo se ejecuta en estas redes. Mientras la lista esté vacía, en cualquier Wi-Fi. Una red se reconoce por la dirección del router, así que permítela mientras estés en ella.</string>
+    <string name="sync_networks_current">Ahora: %1$s</string>
+    <string name="sync_networks_no_current">Ahora no hay Wi-Fi</string>
+    <string name="sync_networks_allow_current">Permitir esta red</string>
+    <string name="sync_networks_any_hint">Todas las redes permitidas. Añade tu red de casa para que la app no intente sincronizar en una ajena.</string>
+    <string name="sync_networks_remove">Quitar red</string>
+
     <!-- Actualización desde las propias releases de GitHub -->
     <string name="settings_update_check">Buscar actualizaciones</string>
     <string name="settings_update_subtitle">Versión instalada %1$s</string>

@@ -126,6 +126,13 @@ internal fun countCookbooks(cookbooks: Sequence<String?>): List<FacetOption> =
     facetOptions(cookbooks.map { listOfNotNull(it?.takeIf(String::isNotBlank)) }) { it }
 
 /**
+ * Categories actually assigned, keyed by their stable key. Uncategorized recipes contribute
+ * nothing — the sheet offers a chip only for a category that would match something.
+ */
+internal fun countCategories(storedCategories: Sequence<String?>): List<FacetOption> =
+    facetOptions(storedCategories.map { RecipeCategories.fromStored(it) }) { it }
+
+/**
  * The list's filter predicate, extracted as a pure function so the search behavior
  * is unit-testable without Android. [categoryLabel] resolves the localized category
  * label (needs a Context at the call site, so it's injected as a lambda).
@@ -202,6 +209,25 @@ class RecipesViewModel @Inject constructor(
     /** Tags in the library for the filter sheet, most-used first. */
     val tagOptions: StateFlow<List<FacetOption>> = all
         .map { list -> countTags(list.asSequence().map { it.recipe.tags }) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /**
+     * Categories actually assigned in the library, most-used first, with localized (or
+     * household) labels. The filter sheet offers only these: a category no recipe carries
+     * would filter down to an empty list, so it is noise there. Uncategorized recipes are
+     * not counted as "other" — the chip appears only when someone picked it explicitly.
+     */
+    val categoryOptions: StateFlow<List<FacetOption>> = all
+        .map { list ->
+            val collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
+            countCategories(list.asSequence().map { it.recipe.category })
+                .map { it.copy(label = RecipeCategories.keyLabel(context, it.key)) }
+                .sortedWith(
+                    compareByDescending<FacetOption> { it.count }
+                        .thenComparator { a, b -> collator.compare(a.label, b.label) },
+                )
+        }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 

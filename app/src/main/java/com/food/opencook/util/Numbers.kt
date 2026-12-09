@@ -22,6 +22,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.food.opencook.R
 import com.food.opencook.data.recipeimport.IngredientLineParser
+import java.util.UUID
 
 /** Helpers for the structured numeric quantities/servings. */
 object Numbers {
@@ -106,11 +107,47 @@ object Numbers {
  * Multi-value: a recipe may carry several keys ("soup" + "vegetarian"), stored
  * newline-joined in the one `category` column (the [MealTypes] pattern). A single
  * legacy value is simply a one-element list, so no migration is needed.
+ *
+ * Besides the built-in keys the **household may define its own** categories ([CustomCategory]);
+ * they are stored under a `custom:<uuid>` key, so renames only change the label and the key
+ * stays stable in the log. The list itself is a household setting (synced via
+ * `HouseholdSettings.recipeCategories`); [setCustom] is fed from that flow at startup.
  */
 object RecipeCategories {
     /** Stable keys persisted in the DB + sync log. */
     val KEYS = listOf("pasta", "meat", "fish", "soup", "vegetarian", "salad", "dessert", "other")
     const val DEFAULT = "other"
+
+    /** Prefix of a household-defined key; the rest is a UUID that never changes on rename. */
+    const val CUSTOM_PREFIX = "custom:"
+
+    /** A category the household added itself: stable [key], user-visible [label]. */
+    data class CustomCategory(val key: String, val label: String)
+
+    /** Household-defined categories, swapped by the settings flow (see OpenCookApplication). */
+    @Volatile
+    private var custom: List<CustomCategory> = emptyList()
+
+    fun setCustom(categories: List<CustomCategory>) {
+        custom = categories
+    }
+
+    fun customCategories(): List<CustomCategory> = custom
+
+    /** Every selectable key in display order: the built-ins, then the household's own. */
+    fun allKeys(): List<String> = KEYS + custom.map { it.key }
+
+    /** Mint a key for a new household category. */
+    fun newCustomKey(): String = CUSTOM_PREFIX + UUID.randomUUID().toString()
+
+    /** True when [key] is one of the fixed built-ins (and therefore not renameable). */
+    fun isBuiltIn(key: String): Boolean = key in KEYS
+
+    /** Label of a stored category key: localized built-in, household label, or the raw key. */
+    fun keyLabel(context: Context, key: String): String = when {
+        key in KEYS -> context.getString(labelRes(key))
+        else -> custom.firstOrNull { it.key == key }?.label ?: key
+    }
 
     @StringRes
     fun labelRes(key: String?): Int = when (normalizeKey(key)) {
@@ -167,15 +204,25 @@ object RecipeCategories {
      *  today"). Finer diets (vegan, gluten-free, …) are tags, so this list doesn't grow. */
     private const val DIET_KEY = "vegetarian"
 
-    /** Stored column → known keys in [KEYS] order; null/blank/unknown → empty. */
+    /** Stored column → keys in display order (built-ins first, then the household's own).
+     *  Unknown words are dropped, except `custom:` keys: a category deleted on another device
+     *  must not be silently rewritten away while this one still holds the recipe. */
     fun fromStored(stored: String?): List<String> {
-        val keys = stored?.split("\n")?.mapNotNull { matchKeyOrNull(it) }.orEmpty()
-        return KEYS.filter { it in keys }
+        val parsed = stored?.split("\n").orEmpty().mapNotNull { line ->
+            val t = line.trim()
+            matchKeyOrNull(t) ?: t.lowercase().takeIf { it.startsWith(CUSTOM_PREFIX) }
+        }
+        val known = allKeys().filter { it in parsed }
+        val orphans = parsed.filter { it.startsWith(CUSTOM_PREFIX) && it !in known }
+        return (known + orphans).distinct()
     }
 
-    /** Key list → stored column; empty → null (uncategorized). */
-    fun toStored(keys: Collection<String>): String? =
-        KEYS.filter { it in keys }.takeIf { it.isNotEmpty() }?.joinToString("\n")
+    /** Key list → stored column in display order; empty → null (uncategorized). */
+    fun toStored(keys: Collection<String>): String? {
+        val known = allKeys().filter { it in keys }
+        val orphans = keys.filter { it.startsWith(CUSTOM_PREFIX) && it !in known }
+        return (known + orphans).distinct().takeIf { it.isNotEmpty() }?.joinToString("\n")
+    }
 
     /** Normalize any stored/AI/import value (one word or a newline list) to the stored form. */
     fun normalizeStored(raw: String?): String? =
@@ -206,7 +253,7 @@ object RecipeCategories {
         // "Other" is a real answer, not a miss — matchKeyOrNull tells the two apart, so the
         // user's own free text survives instead of collapsing into the "Other" label.
         return raw.split("\n").map { it.trim() }.filter { it.isNotEmpty() }.joinToString(", ") { line ->
-            matchKeyOrNull(line)?.let { context.getString(labelRes(it)) } ?: line
+            matchKeyOrNull(line)?.let { context.getString(labelRes(it)) } ?: keyLabel(context, line)
         }
     }
 }

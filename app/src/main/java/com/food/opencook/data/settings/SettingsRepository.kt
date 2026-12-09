@@ -27,10 +27,14 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.food.opencook.data.remote.dto.HouseholdSettings
 import com.food.opencook.ui.mealplan.MealPlanSlots
+import com.food.opencook.util.RecipeCategories
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -195,6 +199,7 @@ class SettingsRepository @Inject constructor(
         plannedMeals = MealPlanSlots.toStored(plannedMealsOnce()),
         multiDishMeals = multiDishMealsOnce(),
         autoPlan = autoPlanOnce(),
+        recipeCategories = encodeCategories(recipeCategoriesOnce()),
     )
 
     /** Adopt a settings object received from the server or a peer. Absent fields keep the
@@ -205,6 +210,7 @@ class SettingsRepository @Inject constructor(
         remote.plannedMeals?.let { setPlannedMeals(MealPlanSlots.plannedFromStored(it)) }
         remote.multiDishMeals?.let { setMultiDishMeals(it) }
         remote.autoPlan?.let { setAutoPlan(it) }
+        remote.recipeCategories?.let { setRecipeCategories(decodeCategories(it)) }
     }
 
     /**
@@ -335,6 +341,38 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[LAST_HLC] = packed }
     }
 
+    /**
+     * The household's own recipe categories (the eight built-ins are implicit). Mirrored into
+     * [RecipeCategories] by `OpenCookApplication`, and carried to every device as the
+     * `recipe_categories` household setting.
+     */
+    val recipeCategories: Flow<List<RecipeCategories.CustomCategory>> =
+        pref { decodeCategories(it[RECIPE_CATEGORIES]) }
+
+    suspend fun recipeCategoriesOnce(): List<RecipeCategories.CustomCategory> =
+        decodeCategories(dataStore.data.first()[RECIPE_CATEGORIES])
+
+    suspend fun setRecipeCategories(categories: List<RecipeCategories.CustomCategory>) {
+        dataStore.edit { it[RECIPE_CATEGORIES] = encodeCategories(categories) }
+    }
+
+    /**
+     * Wi-Fi/Ethernet networks in which sync may run, as `gateway/prefix` keys. Empty =
+     * every network (the default); once the household restricts it, a round elsewhere
+     * is skipped with the "not at home" status instead of hammering an unreachable server.
+     */
+    val syncNetworks: Flow<Set<String>> = pref { networks(it[SYNC_NETWORKS]) }
+
+    suspend fun syncNetworksOnce(): Set<String> = networks(dataStore.data.first()[SYNC_NETWORKS])
+
+    suspend fun setSyncNetworks(networks: Set<String>) {
+        val joined = networks.map { it.trim() }.filter { it.isNotEmpty() }.toSortedSet().joinToString("\n")
+        dataStore.edit { if (joined.isEmpty()) it.remove(SYNC_NETWORKS) else it[SYNC_NETWORKS] = joined }
+    }
+
+    private fun networks(stored: String?): Set<String> =
+        stored?.split("\n")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet().orEmpty()
+
     private companion object {
         const val DEFAULT_HOUSEHOLD_SIZE = 2
         val SERVER_URL = stringPreferencesKey("server_url")
@@ -361,7 +399,32 @@ class SettingsRepository @Inject constructor(
         val DISCOVER_HIDDEN = stringPreferencesKey("discover_hidden")
         val DISCOVER_CUSTOM = stringPreferencesKey("discover_custom")
         val RECIPE_SORT = stringPreferencesKey("recipe_sort")
+        val RECIPE_CATEGORIES = stringPreferencesKey("recipe_categories")
+        val SYNC_NETWORKS = stringPreferencesKey("sync_networks")
     }
+}
+
+/** Wire form of one household category inside the settings JSON. */
+@Serializable
+private data class StoredCategory(val key: String, val label: String)
+
+private fun encodeCategories(categories: List<RecipeCategories.CustomCategory>): String =
+    runCatching {
+        Json.encodeToString(
+            ListSerializer(StoredCategory.serializer()),
+            categories.map { StoredCategory(it.key, it.label) },
+        )
+    }.getOrDefault("[]")
+
+/** Tolerant on purpose: a newer/older peer may send something this build cannot parse. */
+private fun decodeCategories(raw: String?): List<RecipeCategories.CustomCategory> {
+    if (raw.isNullOrBlank()) return emptyList()
+    return runCatching {
+        Json.decodeFromString(ListSerializer(StoredCategory.serializer()), raw)
+            .filter { it.key.startsWith(RecipeCategories.CUSTOM_PREFIX) && it.label.isNotBlank() }
+            .distinctBy { it.key }
+            .map { RecipeCategories.CustomCategory(it.key, it.label) }
+    }.getOrDefault(emptyList())
 }
 
 /**

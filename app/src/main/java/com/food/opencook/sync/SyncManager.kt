@@ -196,6 +196,16 @@ class SyncManager @Inject constructor(
             _status.value = SyncStatus.OffHomeNetwork
             return
         }
+        // "Sync only in these networks": a foreign Wi-Fi is treated exactly like being
+        // away from home — no connect attempts, no error, no battery burn in a shop.
+        val allowedNetworks = settings.syncNetworksOnce()
+        if (allowedNetworks.isNotEmpty() &&
+            lanMonitor.currentNetworkKeys().none { it in allowedNetworks }
+        ) {
+            _serverReachable.value = false
+            _status.value = SyncStatus.OffHomeNetwork
+            return
+        }
         val startedAt = System.currentTimeMillis()
         val visible = manual || !hasCompletedRound
         if (visible) _status.value = SyncStatus.Syncing()
@@ -245,7 +255,13 @@ class SyncManager @Inject constructor(
             }
             SyncEngine.Result.NoHousehold -> SyncStatus.NotConfigured
             SyncEngine.Result.UnknownHousehold -> SyncStatus.HouseholdMissing
-            is SyncEngine.Result.Failed -> SyncStatus.Failed(result.message)
+            is SyncEngine.Result.Failed -> {
+                // A round that failed while the phone is on mobile data (or a VPN that
+                // does not route home) is "not at home", not a broken server — the user
+                // should not see an error for leaving the house or a Wi-Fi hand-over.
+                if (!lanMonitor.isOnLocalWifi()) SyncStatus.OffHomeNetwork
+                else SyncStatus.Failed(result.message)
+            }
         }
     }
 

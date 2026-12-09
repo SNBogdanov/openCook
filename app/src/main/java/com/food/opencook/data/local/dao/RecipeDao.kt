@@ -36,6 +36,9 @@ import kotlinx.coroutines.flow.Flow
 /** Lightweight projection for duplicate detection (avoids loading full recipes). */
 data class RecipeIdName(val id: String, val name: String?)
 
+/** Lightweight projection for category maintenance (id + stored category column only). */
+data class RecipeIdCategory(val id: String, val category: String?)
+
 @Dao
 interface RecipeDao {
 
@@ -130,6 +133,10 @@ interface RecipeDao {
      *  engine uploads these so they reach other devices and survive a reinstall. */
     @Query("SELECT * FROM images WHERE remoteName IS NULL AND localPath IS NOT NULL")
     suspend fun localOnlyImages(): List<ImageEntity>
+
+    /** Every recipe's stored category, for household category cleanup (small projection). */
+    @Query("SELECT id, category FROM recipes")
+    suspend fun allCategories(): List<RecipeIdCategory>
 
     /** Synced images we know by server name but haven't downloaded yet. The sync engine
      *  fetches each one and stores it so the recipe stays visible when the server is offline. */

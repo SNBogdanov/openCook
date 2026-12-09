@@ -145,6 +145,8 @@ import com.food.opencook.util.SourceLink
 import com.food.opencook.util.PastedList
 import com.food.opencook.data.recipeimport.IngredientLineParser
 import com.food.opencook.util.RecipeCategories
+import com.food.opencook.util.TagSuggestions
+import com.food.opencook.ui.components.AutocompleteAddField
 import com.food.opencook.ui.theme.Spacing
 import kotlin.math.roundToInt
 
@@ -843,6 +845,7 @@ fun DetailsStep(
     viewModel: ReviewViewModel,
     index: Int,
 ) {
+    val existingTags by viewModel.existingTags.collectAsStateWithLifecycle()
     StepScroll {
         TimeStepper(
             label = stringResource(R.string.review_prep_time),
@@ -868,6 +871,7 @@ fun DetailsStep(
         Spacer(Modifier.height(Spacing.lg))
         TagsEditor(
             tags = recipe.tags,
+            existing = existingTags,
             onChange = { v -> viewModel.updateRecipe(index) { it.copy(tags = v) } },
         )
 
@@ -877,15 +881,17 @@ fun DetailsStep(
 }
 
 /**
- * Search-tag editor: the current tags as removable chips plus an add field.
- * Tags start out AI-assigned but are plain user data — the detail screen shows them
- * and the search matches them, so they must be correctable here. Storage stays the
- * newline-joined string on [EditableRecipe.tags]; a comma in the add field separates
- * several tags at once. Empty input → null, so "no tags" is stored as absence.
+ * Search-tag editor: the current tags as removable chips plus an add field with
+ * autocomplete over the tags the household already uses, so the cook picks a known
+ * spelling instead of remembering it. Tags start out AI-assigned but are plain user
+ * data — the detail screen shows them and the search matches them, so they must be
+ * correctable here. Storage stays the newline-joined string on [EditableRecipe.tags];
+ * a comma in the add field separates several tags at once. Empty input → null, so
+ * "no tags" is stored as absence.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TagsEditor(tags: String?, onChange: (String?) -> Unit) {
+private fun TagsEditor(tags: String?, existing: List<String>, onChange: (String?) -> Unit) {
     val current = tags.orEmpty().split("\n").map { it.trim() }.filter { it.isNotEmpty() }
     fun pack(list: List<String>): String? = list.takeIf { it.isNotEmpty() }?.joinToString("\n")
 
@@ -912,27 +918,22 @@ private fun TagsEditor(tags: String?, onChange: (String?) -> Unit) {
         }
     }
     var draft by remember { mutableStateOf("") }
-    fun commit() {
-        val added = draft.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-        if (added.isNotEmpty()) {
-            // Case-insensitive dedupe; first spelling wins.
-            val merged = (current + added).distinctBy { it.lowercase() }
-            onChange(pack(merged))
-        }
+    fun add(vararg added: String) {
+        val clean = added.map { it.trim() }.filter { it.isNotEmpty() }
+        if (clean.isEmpty()) return
+        // Case-insensitive dedupe; first spelling wins.
+        onChange(pack((current + clean).distinctBy { it.lowercase() }))
         draft = ""
     }
-    OutlinedTextField(
+    AutocompleteAddField(
         value = draft,
         onValueChange = { draft = it },
-        placeholder = { Text(stringResource(R.string.review_tags_add_hint)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { commit() }),
-        trailingIcon = {
-            IconButton(onClick = ::commit, enabled = draft.isNotBlank()) {
-                Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.review_tags_add))
-            }
-        },
+        suggestions = TagSuggestions.suggest(existing, current, draft),
+        onAdd = { add(*draft.split(",").toTypedArray()) },
+        onSuggestionPick = { tag -> add(tag) },
+        placeholder = stringResource(R.string.review_tags_add_hint),
+        addLabel = stringResource(R.string.review_tags_add),
+        bordered = true,
         modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
     )
 }
@@ -1365,8 +1366,9 @@ internal fun MealTypeChips(
     }
 }
 
-/** Coarse-category picker: the fixed [RecipeCategories.KEYS] as toggleable chips. Multi-select —
- *  [current] and the value handed to [onPick] are the newline-joined stored form. */
+/** Coarse-category picker: the built-ins plus the household's own categories as toggleable
+ *  chips. Multi-select — [current] and the value handed to [onPick] are the newline-joined
+ *  stored form. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CategoryChips(current: String, onPick: (String) -> Unit, showLabel: Boolean = true) {
@@ -1381,13 +1383,22 @@ internal fun CategoryChips(current: String, onPick: (String) -> Unit, showLabel:
             Spacer(Modifier.height(Spacing.xs))
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            RecipeCategories.KEYS.forEach { key ->
+            RecipeCategories.allKeys().forEach { key ->
                 FilterChip(
                     selected = key in selected,
                     onClick = { onPick(RecipeCategories.toggle(current, key)) },
-                    label = { Text(stringResource(RecipeCategories.labelRes(key))) },
+                    label = { Text(categoryLabel(key)) },
                 )
             }
         }
     }
 }
+
+/** Chip label for a category key: a localized built-in or the household's own name. */
+@Composable
+internal fun categoryLabel(key: String): String =
+    if (RecipeCategories.isBuiltIn(key)) {
+        stringResource(RecipeCategories.labelRes(key))
+    } else {
+        RecipeCategories.customCategories().firstOrNull { it.key == key }?.label ?: key
+    }

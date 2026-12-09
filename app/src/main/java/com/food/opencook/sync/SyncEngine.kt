@@ -18,6 +18,7 @@
 
 package com.food.opencook.sync
 
+import com.food.opencook.data.discovery.LanMonitor
 import com.food.opencook.data.discovery.ServerDiscovery
 import com.food.opencook.data.image.ImageStore
 import com.food.opencook.data.local.dao.MessageDao
@@ -81,6 +82,7 @@ class SyncEngine @Inject constructor(
     private val recipeDao: RecipeDao,
     private val syncClock: SyncClock,
     private val serverDiscovery: ServerDiscovery,
+    private val lanMonitor: LanMonitor,
     private val baseUrlInterceptor: BaseUrlInterceptor,
     private val imageStore: ImageStore,
     private val applier: MessageApplier,
@@ -135,6 +137,15 @@ class SyncEngine @Inject constructor(
         onTransfer: () -> Unit = {},
     ): Result {
         val code = settings.householdCodeOnce()?.takeIf { it.isNotBlank() } ?: return Result.NoHousehold
+        // The household may restrict sync to specific networks; a background worker
+        // reaches this method directly, so the gate lives here too, not only in the
+        // foreground manager.
+        val allowedNetworks = settings.syncNetworksOnce()
+        if (allowedNetworks.isNotEmpty() &&
+            lanMonitor.currentNetworkKeys().none { it in allowedNetworks }
+        ) {
+            return Result.Failed("")
+        }
         val serverConfigured = !settings.serverUrlOnce().isNullOrBlank()
 
         val inServerBackoff = System.currentTimeMillis() - lastServerFailureMs < serverBackoffMs
@@ -153,6 +164,7 @@ class SyncEngine @Inject constructor(
                 lastServerFailureMs = 0L
                 return Result.Ok(pulled, SyncVia.Server)
             }
+            attempt.exceptionOrNull()?.let { Log.w(TAG, "server sync failed: ${it.message}") }
             lastServerFailureMs = System.currentTimeMillis()
         }
 

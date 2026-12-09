@@ -784,6 +784,33 @@
     <string name="ingredient_decrease">واحد أقل</string>
     <string name="ingredient_increase">واحد أكثر</string>
 
+    <!-- فئات الوصفات الخاصة بالمنزل -->
+    <string name="recipe_categories_title">فئات الوصفات</string>
+    <string name="recipe_categories_intro">تبقى الفئات الثماني المدمجة كما هي — يعتمد عليها الاستيراد والذكاء الاصطناعي ومخطط الوجبات. أضف فئاتك الخاصة لكل المنزل؛ وتُزامن مع جميع الأجهزة.</string>
+    <string name="recipe_categories_builtin">مدمجة</string>
+    <string name="recipe_categories_empty">لا توجد فئات خاصة بعد</string>
+    <string name="recipe_categories_add">إضافة فئة</string>
+    <string name="recipe_categories_rename">إعادة تسمية الفئة</string>
+    <string name="recipe_categories_name">الاسم</string>
+    <string name="recipe_categories_duplicate">هذا الاسم مستخدم بالفعل</string>
+    <string name="recipe_categories_delete">حذف الفئة</string>
+    <string name="recipe_categories_delete_title">حذف الفئة؟</string>
+    <string name="recipe_categories_delete_text">ستختفي «%1$s» من القوائم وتُزال من كل وصفة تستخدمها. تتم المزامنة مع كل أفراد المنزل.</string>
+    <string name="recipe_categories_delete_confirm">حذف</string>
+    <string name="recipe_categories_count">الخاصة: %1$d</string>
+    <string name="settings_recipe_categories_hint">فئاتك الخاصة للعائلة</string>
+
+    <!-- الشبكات المسموح بها للمزامنة -->
+    <string name="settings_sync_networks">شبكات المزامنة</string>
+    <string name="settings_sync_networks_any">أي شبكة Wi-Fi</string>
+    <string name="settings_sync_networks_count">الشبكات: %1$d</string>
+    <string name="sync_networks_intro">تعمل المزامنة في هذه الشبكات فقط. ما دامت القائمة فارغة فهي تعمل في أي شبكة Wi-Fi. تُعرَف الشبكة بعنوان الموجّه، لذا اسمح بها أثناء اتصالك بها.</string>
+    <string name="sync_networks_current">الآن: %1$s</string>
+    <string name="sync_networks_no_current">لا يوجد Wi-Fi الآن</string>
+    <string name="sync_networks_allow_current">السماح لهذه الشبكة</string>
+    <string name="sync_networks_any_hint">كل الشبكات مسموحة. أضف شبكة منزلك حتى لا يحاول التطبيق المزامنة في شبكة غريبة.</string>
+    <string name="sync_networks_remove">إزالة الشبكة</string>
+
     <!-- التحديث الذاتي من إصدارات GitHub الخاصة بالمشروع -->
     <string name="settings_update_check">البحث عن تحديثات</string>
     <string name="settings_update_subtitle">الإصدار المثبت %1$s</string>

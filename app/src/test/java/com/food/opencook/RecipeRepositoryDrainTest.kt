@@ -23,6 +23,7 @@ import com.food.opencook.data.local.dao.JobDao
 import com.food.opencook.data.local.dao.MessageDao
 import com.food.opencook.data.local.dao.PantryDao
 import com.food.opencook.data.local.dao.RecipeDao
+import com.food.opencook.data.local.dao.RecipeIdCategory
 import com.food.opencook.data.local.dao.ShoppingDao
 import com.food.opencook.data.local.entity.PantryItemEntity
 import com.food.opencook.data.local.entity.ShoppingItemEntity
@@ -108,6 +109,8 @@ private class FakeRecipeDao : RecipeDao {
     }
     override suspend fun localOnlyImages(): List<ImageEntity> = images.filter { it.remoteName == null && it.localPath != null }
     override suspend fun remoteOnlyImages(): List<ImageEntity> = images.filter { it.remoteName != null && it.localPath == null }
+    override suspend fun allCategories(): List<RecipeIdCategory> =
+        recipes.map { RecipeIdCategory(it.id, it.category) }
     override suspend fun setImageRemoteName(id: String, name: String) {
         images.replaceAll { if (it.id == id) it.copy(remoteName = name) else it }
     }

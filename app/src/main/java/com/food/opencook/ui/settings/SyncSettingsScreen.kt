@@ -21,26 +21,39 @@ package com.food.opencook.ui.settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.Wifi
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.food.opencook.R
@@ -63,6 +76,7 @@ fun SyncSettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val p2pEnabled by viewModel.p2pEnabled.collectAsStateWithLifecycle()
+    val syncNetworks by viewModel.syncNetworks.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val appBar: AppBarViewModel = hiltViewModel()
     val syncStatus by appBar.status.collectAsStateWithLifecycle()
@@ -86,6 +100,27 @@ fun SyncSettingsScreen(
             subtitle = stringResource(R.string.settings_p2p_subtitle),
             trailing = { Switch(checked = p2pEnabled, onCheckedChange = { viewModel.setP2pEnabled(it) }) },
         )
+        var showNetworks by remember { mutableStateOf(false) }
+        SettingsRow(
+            icon = Icons.Outlined.Wifi,
+            title = stringResource(R.string.settings_sync_networks),
+            subtitle = if (syncNetworks.isEmpty()) {
+                stringResource(R.string.settings_sync_networks_any)
+            } else {
+                stringResource(R.string.settings_sync_networks_count, syncNetworks.size)
+            },
+            onClick = { showNetworks = true },
+            showChevron = true,
+        )
+        if (showNetworks) {
+            SyncNetworksDialog(
+                current = viewModel.currentNetworkKeys(),
+                allowed = syncNetworks,
+                onAllow = viewModel::allowCurrentNetwork,
+                onRemove = viewModel::removeSyncNetwork,
+                onDismiss = { showNetworks = false },
+            )
+        }
 
         // A blank URL on a joined household = founded serverless (phones sync directly).
         val serverless = state.serverUrl.isBlank()
@@ -141,4 +176,73 @@ private fun syncStatusLabel(status: SyncStatus): String = when (status) {
         is SyncVia.Peer -> stringResource(R.string.sync_status_ok_peer, via.name)
         else -> stringResource(R.string.sync_status_ok)
     }
+}
+
+/**
+ * Picks the networks in which sync may run. A network is identified by its gateway
+ * address (`192.168.1.1/24`) because reading the Wi-Fi SSID would require location
+ * permission; the current one is offered with one tap while standing in it.
+ */
+@Composable
+private fun SyncNetworksDialog(
+    current: Set<String>,
+    allowed: Set<String>,
+    onAllow: () -> Unit,
+    onRemove: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val canAllow = current.isNotEmpty() && !current.all { it in allowed }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_sync_networks)) },
+        text = {
+            Column {
+                Text(
+                    stringResource(R.string.sync_networks_intro),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(Spacing.sm))
+                Text(
+                    if (current.isEmpty()) {
+                        stringResource(R.string.sync_networks_no_current)
+                    } else {
+                        stringResource(R.string.sync_networks_current, current.sorted().joinToString(", "))
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.height(Spacing.xs))
+                OutlinedButton(onClick = onAllow, enabled = canAllow) {
+                    Text(stringResource(R.string.sync_networks_allow_current))
+                }
+                Spacer(Modifier.height(Spacing.sm))
+                if (allowed.isEmpty()) {
+                    Text(
+                        stringResource(R.string.sync_networks_any_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    allowed.sorted().forEach { key ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                key,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f),
+                            )
+                            IconButton(onClick = { onRemove(key) }) {
+                                Icon(
+                                    Icons.Outlined.Close,
+                                    contentDescription = stringResource(R.string.sync_networks_remove),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_ok)) }
+        },
+    )
 }

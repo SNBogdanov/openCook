@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Key
@@ -69,6 +70,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun HouseholdSettingsScreen(
     onBack: () -> Unit,
+    onOpenCategories: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -76,6 +78,7 @@ fun HouseholdSettingsScreen(
     val plannedMeals by viewModel.plannedMeals.collectAsStateWithLifecycle()
     val multiDishMeals by viewModel.multiDishMeals.collectAsStateWithLifecycle()
     val autoPlan by viewModel.autoPlan.collectAsStateWithLifecycle()
+    val recipeCategories by viewModel.recipeCategories.collectAsStateWithLifecycle()
     var showLeaveConfirm by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showMealsDialog by remember { mutableStateOf(false) }
@@ -180,6 +183,17 @@ fun HouseholdSettingsScreen(
             title = stringResource(R.string.settings_content_language),
             subtitle = contentLanguageLabel(contentLanguage),
             onClick = { showLanguageDialog = true },
+            showChevron = true,
+        )
+        SettingsRow(
+            icon = Icons.Outlined.Category,
+            title = stringResource(R.string.recipe_categories_title),
+            subtitle = if (recipeCategories.isEmpty()) {
+                stringResource(R.string.settings_recipe_categories_hint)
+            } else {
+                stringResource(R.string.recipe_categories_count, recipeCategories.size)
+            },
+            onClick = onOpenCategories,
             showChevron = true,
         )
         if (joined) {

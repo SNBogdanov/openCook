@@ -755,6 +755,33 @@
     <string name="ingredient_decrease">На одну меньше</string>
     <string name="ingredient_increase">На одну больше</string>
 
+    <!-- Свои категории рецептов на household -->
+    <string name="recipe_categories_title">Категории рецептов</string>
+    <string name="recipe_categories_intro">Восемь встроенных категорий остаются как есть — на них опираются импорт, AI и подбор блюд. Добавьте свои для всей семьи: они синхронизируются на все устройства.</string>
+    <string name="recipe_categories_builtin">Встроенная</string>
+    <string name="recipe_categories_empty">Своих категорий пока нет</string>
+    <string name="recipe_categories_add">Добавить категорию</string>
+    <string name="recipe_categories_rename">Переименовать категорию</string>
+    <string name="recipe_categories_name">Название</string>
+    <string name="recipe_categories_duplicate">Такое название уже есть</string>
+    <string name="recipe_categories_delete">Удалить категорию</string>
+    <string name="recipe_categories_delete_title">Удалить категорию?</string>
+    <string name="recipe_categories_delete_text">«%1$s» исчезнет из выбора и будет убрана у всех рецептов, где стоит. Это синхронизируется со всей семьёй.</string>
+    <string name="recipe_categories_delete_confirm">Удалить</string>
+    <string name="recipe_categories_count">Своих: %1$d</string>
+    <string name="settings_recipe_categories_hint">Свои категории для всей семьи</string>
+
+    <!-- Сети, в которых разрешена синхронизация -->
+    <string name="settings_sync_networks">Сети для синхронизации</string>
+    <string name="settings_sync_networks_any">Любая Wi-Fi сеть</string>
+    <string name="settings_sync_networks_count">Сетей: %1$d</string>
+    <string name="sync_networks_intro">Синхронизация срабатывает только в этих сетях. Пока список пуст — в любой Wi-Fi. Сеть узнаётся по адресу роутера, поэтому разрешайте её, находясь в ней.</string>
+    <string name="sync_networks_current">Сейчас: %1$s</string>
+    <string name="sync_networks_no_current">Сейчас нет Wi-Fi</string>
+    <string name="sync_networks_allow_current">Разрешить эту сеть</string>
+    <string name="sync_networks_any_hint">Разрешены все сети. Добавьте домашнюю, чтобы приложение не пыталось синхронизироваться в чужой.</string>
+    <string name="sync_networks_remove">Убрать сеть</string>
+
     <!-- Самообновление из собственных релизов на GitHub -->
     <string name="settings_update_check">Проверить обновления</string>
     <string name="settings_update_subtitle">Установлена версия %1$s</string>

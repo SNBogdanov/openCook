@@ -728,6 +728,33 @@
     <string name="ingredient_decrease">One less</string>
     <string name="ingredient_increase">One more</string>
 
+    <!-- Household recipe categories -->
+    <string name="recipe_categories_title">Recipe categories</string>
+    <string name="recipe_categories_intro">The eight built-in categories stay as they are — imports, the AI and the meal planner rely on them. Add your own for the whole household; they sync to every family device.</string>
+    <string name="recipe_categories_builtin">Built-in</string>
+    <string name="recipe_categories_empty">No categories of your own yet</string>
+    <string name="recipe_categories_add">Add category</string>
+    <string name="recipe_categories_rename">Rename category</string>
+    <string name="recipe_categories_name">Name</string>
+    <string name="recipe_categories_duplicate">That name is already taken</string>
+    <string name="recipe_categories_delete">Delete category</string>
+    <string name="recipe_categories_delete_title">Delete category?</string>
+    <string name="recipe_categories_delete_text">“%1$s” disappears from the pickers and is removed from every recipe that uses it. This syncs to the whole household.</string>
+    <string name="recipe_categories_delete_confirm">Delete</string>
+    <string name="recipe_categories_count">Own: %1$d</string>
+    <string name="settings_recipe_categories_hint">Your own categories for the family</string>
+
+    <!-- Networks in which sync may run -->
+    <string name="settings_sync_networks">Sync networks</string>
+    <string name="settings_sync_networks_any">Any Wi-Fi network</string>
+    <string name="settings_sync_networks_count">Networks: %1$d</string>
+    <string name="sync_networks_intro">Sync runs only in these networks. While the list is empty, it runs on any Wi-Fi. A network is recognised by its router address, so allow it while you are in it.</string>
+    <string name="sync_networks_current">Now: %1$s</string>
+    <string name="sync_networks_no_current">No Wi-Fi right now</string>
+    <string name="sync_networks_allow_current">Allow this network</string>
+    <string name="sync_networks_any_hint">All networks allowed. Add your home network so the app does not try to sync on someone else\'s.</string>
+    <string name="sync_networks_remove">Remove network</string>
+
     <!-- Self-update from this fork's own GitHub releases -->
     <string name="settings_update_check">Check for updates</string>
     <string name="settings_update_subtitle">Installed version %1$s</string>

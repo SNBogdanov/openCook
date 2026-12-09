@@ -25,6 +25,7 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import com.food.opencook.data.discovery.LanAddress
 import com.food.opencook.data.discovery.LocalNetworkAccess
 import com.food.opencook.data.localization.LocalizedLists
 import com.food.opencook.data.notification.JobNotifier
@@ -34,10 +35,12 @@ import com.food.opencook.data.settings.SettingsRepository
 import com.food.opencook.repository.IngredientLinkRepository
 import com.food.opencook.sync.SyncManager
 import com.food.opencook.util.LearnedIngredientLinks
+import com.food.opencook.util.RecipeCategories
 import com.food.opencook.work.WorkScheduler
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.launchIn
 import okhttp3.OkHttpClient
@@ -98,6 +101,16 @@ class OpenCookApplication : Application(), Configuration.Provider, SingletonImag
         settingsRepository.serverUrl
             .onEach { baseUrlInterceptor.setBaseUrl(it) }
             .launchIn(appScope)
+        // Store a discovered LAN server by address, not by its mDNS name: the name only
+        // resolves through the home router's DNS, so away from home every round failed
+        // with UnknownHost instead of the plain "not at home" timeout.
+        appScope.launch {
+            val stored = settingsRepository.serverUrlOnce()
+            if (!stored.isNullOrBlank()) {
+                val resolved = runCatching { LanAddress.resolve(stored) }.getOrDefault(stored)
+                if (resolved != stored) settingsRepository.setServerUrl(resolved)
+            }
+        }
         // Language-independent lists (browser boards, site names, duration words) — synchronous,
         // so they are in place before the first screen or share-import can ask for them.
         localizedLists.loadStatic()
@@ -105,6 +118,11 @@ class OpenCookApplication : Application(), Configuration.Provider, SingletonImag
         // startup and whenever the household content language changes.
         settingsRepository.contentLanguage
             .onEach { localizedLists.reload() }
+            .launchIn(appScope)
+        // Household-defined recipe categories feed the in-memory registry that the chips,
+        // filters and labels read — including when a peer edit arrives via sync.
+        settingsRepository.recipeCategories
+            .onEach { RecipeCategories.setCustom(it) }
             .launchIn(appScope)
         // Mirror the household's learned "not the same product" distinctions into the
         // in-memory holder that IngredientMatch consults (same pattern as the domain lists).

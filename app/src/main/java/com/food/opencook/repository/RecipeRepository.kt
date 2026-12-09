@@ -43,6 +43,7 @@ import com.food.opencook.data.remote.mapper.MappedRecipe
 import com.food.opencook.data.remote.mapper.toMappedRecipe
 import com.food.opencook.util.ImportCorrector
 import com.food.opencook.util.MealTypes
+import com.food.opencook.util.RecipeCategories
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.builtins.serializer
@@ -450,6 +451,26 @@ class RecipeRepository @Inject constructor(
     /** Give every one of [recipeIds] the category set [key] (stored form, see `RecipeCategories`). */
     suspend fun setCategory(recipeIds: Collection<String>, key: String) {
         editField(recipeIds, "category", { it.category }) { it.copy(category = key) }
+    }
+
+    /**
+     * Drop a household-deleted category from **every** recipe that still carries it, so no
+     * recipe keeps a `custom:` key the pickers no longer show. Each changed recipe emits the
+     * usual `category` message, so the removal reaches the whole household like any edit.
+     */
+    suspend fun removeCategoryFromAll(key: String) {
+        if (RecipeCategories.isBuiltIn(key)) return
+        val affected = recipeDao.allCategories()
+            .filter { key in RecipeCategories.fromStored(it.category) }
+            .map { it.id }
+        if (affected.isEmpty()) return
+        editField(affected, "category", { it.category }) { recipe ->
+            recipe.copy(
+                category = RecipeCategories.toStored(
+                    RecipeCategories.fromStored(recipe.category) - key,
+                ),
+            )
+        }
     }
 
     /**

@@ -34,6 +34,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -71,6 +72,11 @@ fun AutocompleteAddField(
     scanContentDescription: String? = null,
     onScan: (() -> Unit)? = null,
     autoFocus: Boolean = false,
+    /** When set, tapping a suggestion applies it right away (tags) instead of only
+     *  filling the field for the next Add (shopping items). */
+    onSuggestionPick: ((String) -> Unit)? = null,
+    /** Draw a normal boxed field. Off is the borderless look for the top app bar. */
+    bordered: Boolean = false,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val showMenu = expanded && suggestions.isNotEmpty()
@@ -83,39 +89,57 @@ fun AutocompleteAddField(
             onExpandedChange = { expanded = it },
             modifier = Modifier.weight(1f),
         ) {
-            TextField(
-                value = value,
-                onValueChange = { onValueChange(it); expanded = true },
-                placeholder = { Text(placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                singleLine = true,
-                // Enter adds the item and keeps the field focused for the next one.
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { if (value.isNotBlank()) onAdd() }),
-                // Borderless to match the search bar — it lives inside the top app bar.
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    disabledContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                ),
-                trailingIcon = onScan?.let {
-                    {
-                        IconButton(onClick = it) {
-                            Icon(Icons.Outlined.QrCodeScanner, contentDescription = scanContentDescription)
-                        }
+            val fieldModifier = Modifier
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, enabled = true)
+                .focusRequester(focusRequester)
+                .fillMaxWidth()
+            val trailing: (@Composable () -> Unit)? = onScan?.let {
+                {
+                    IconButton(onClick = it) {
+                        Icon(Icons.Outlined.QrCodeScanner, contentDescription = scanContentDescription)
                     }
-                },
-                modifier = Modifier
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, enabled = true)
-                    .focusRequester(focusRequester)
-                    .fillMaxWidth(),
-            )
+                }
+            }
+            if (bordered) {
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = { onValueChange(it); expanded = true },
+                    placeholder = { Text(placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { if (value.isNotBlank()) onAdd() }),
+                    trailingIcon = trailing,
+                    modifier = fieldModifier,
+                )
+            } else {
+                TextField(
+                    value = value,
+                    onValueChange = { onValueChange(it); expanded = true },
+                    placeholder = { Text(placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    singleLine = true,
+                    // Enter adds the item and keeps the field focused for the next one.
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { if (value.isNotBlank()) onAdd() }),
+                    // Borderless to match the search bar — it lives inside the top app bar.
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        disabledContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                    ),
+                    trailingIcon = trailing,
+                    modifier = fieldModifier,
+                )
+            }
             ExposedDropdownMenu(expanded = showMenu, onDismissRequest = { expanded = false }) {
                 suggestions.forEach { suggestion ->
                     DropdownMenuItem(
                         text = { Text(suggestion) },
-                        onClick = { onValueChange(suggestion); expanded = false },
+                        onClick = {
+                            if (onSuggestionPick != null) onSuggestionPick(suggestion) else onValueChange(suggestion)
+                            expanded = false
+                        },
                         contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                     )
                 }

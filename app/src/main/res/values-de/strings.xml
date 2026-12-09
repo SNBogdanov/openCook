@@ -726,6 +726,33 @@
     <string name="ingredient_decrease">Eins weniger</string>
     <string name="ingredient_increase">Eins mehr</string>
 
+    <!-- Eigene Rezeptkategorien der Haushalts -->
+    <string name="recipe_categories_title">Rezeptkategorien</string>
+    <string name="recipe_categories_intro">Die acht eingebauten Kategorien bleiben unverändert — Import, KI und Wochenplaner verlassen sich darauf. Ergänze eigene für den ganzen Haushalt; sie synchronisieren sich auf alle Geräte.</string>
+    <string name="recipe_categories_builtin">Eingebaut</string>
+    <string name="recipe_categories_empty">Noch keine eigenen Kategorien</string>
+    <string name="recipe_categories_add">Kategorie hinzufügen</string>
+    <string name="recipe_categories_rename">Kategorie umbenennen</string>
+    <string name="recipe_categories_name">Name</string>
+    <string name="recipe_categories_duplicate">Dieser Name ist schon vergeben</string>
+    <string name="recipe_categories_delete">Kategorie löschen</string>
+    <string name="recipe_categories_delete_title">Kategorie löschen?</string>
+    <string name="recipe_categories_delete_text">„%1$s“ verschwindet aus der Auswahl und wird bei allen Rezepten entfernt, die sie tragen. Das wird mit dem ganzen Haushalt synchronisiert.</string>
+    <string name="recipe_categories_delete_confirm">Löschen</string>
+    <string name="recipe_categories_count">Eigene: %1$d</string>
+    <string name="settings_recipe_categories_hint">Eigene Kategorien für die Familie</string>
+
+    <!-- Netzwerke für die Synchronisierung -->
+    <string name="settings_sync_networks">Sync-Netzwerke</string>
+    <string name="settings_sync_networks_any">Jedes WLAN</string>
+    <string name="settings_sync_networks_count">Netzwerke: %1$d</string>
+    <string name="sync_networks_intro">Die Synchronisierung läuft nur in diesen Netzwerken. Solange die Liste leer ist, in jedem WLAN. Ein Netzwerk wird an der Router-Adresse erkannt — erlaube es, während du darin bist.</string>
+    <string name="sync_networks_current">Jetzt: %1$s</string>
+    <string name="sync_networks_no_current">Gerade kein WLAN</string>
+    <string name="sync_networks_allow_current">Dieses Netzwerk erlauben</string>
+    <string name="sync_networks_any_hint">Alle Netzwerke erlaubt. Füge dein Heimnetz hinzu, damit die App nicht in fremden Netzen synchronisiert.</string>
+    <string name="sync_networks_remove">Netzwerk entfernen</string>
+
     <!-- Selbst-Update aus den eigenen GitHub-Releases -->
     <string name="settings_update_check">Nach Updates suchen</string>
     <string name="settings_update_subtitle">Installierte Version %1$s</string>

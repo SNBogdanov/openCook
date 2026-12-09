@@ -28,6 +28,18 @@ No photo needed:
    steps, servings, times, category and tags.
 3. Save. It lands in your library like any other recipe.
 
+## Categories
+
+Every recipe can carry several coarse categories (pasta, soup, vegetarian, …) — they feed the
+weekly planner's variety and the list filters. A recipe's categories are edited on the *category*
+chips in the Review editor, or for many recipes at once from the list's multi-select sheet.
+
+The eight built-in categories are fixed: imports, the AI and the planner rely on their keys. A
+household can **add its own** in **Settings → Household → Recipe categories**. They are a
+household setting, so they appear on every family phone; renaming one only changes its label
+(recipes keep their assignment), and deleting one removes it from every recipe that used it and
+syncs that removal.
+
 ## Discover: browse recipe sites in the app
 
 **Discover recipes** is a board of cooking sites you can open without leaving openCook. Tap a tile

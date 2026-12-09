@@ -49,13 +49,16 @@ import com.food.opencook.data.recipeimport.TextRecipeDraft
 import com.food.opencook.data.remote.mapper.toMappedRecipe
 import com.food.opencook.data.remote.WebImageDownload
 import com.food.opencook.data.settings.ImageSearchEngines
+import com.food.opencook.ui.recipes.countTags
 import com.food.opencook.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -208,6 +211,16 @@ class ReviewViewModel @Inject constructor(
     /** Search engine for the in-app "search sites" photo browser. Device-local, never synced. */
     val imageSearchEngine: StateFlow<String> = settings.imageSearchEngine
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ImageSearchEngines.DEFAULT)
+
+    /**
+     * Tags the household already uses, most-used first — the tag editor's autocomplete
+     * source. Built from the same counting as the library filter, so the editor offers
+     * exactly the spellings that exist instead of asking the cook to remember them.
+     */
+    val existingTags: StateFlow<List<String>> = repository.observeRecipeListItems()
+        .map { items -> countTags(items.asSequence().map { it.recipe.tags }).map { it.label } }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
         viewModelScope.launch {

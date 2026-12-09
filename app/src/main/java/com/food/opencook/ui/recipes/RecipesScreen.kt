@@ -110,6 +110,7 @@ import com.food.opencook.ui.components.AppTopBar
 import com.food.opencook.ui.components.EmptyState
 import com.food.opencook.ui.components.RecipeCard
 import com.food.opencook.ui.review.CategoryChips
+import com.food.opencook.ui.review.categoryLabel
 import com.food.opencook.ui.review.MealTypeChips
 import com.food.opencook.ui.scan.AddRecipeSheet
 import com.food.opencook.ui.theme.Spacing
@@ -133,6 +134,7 @@ fun RecipesScreen(
     val cookbooks by viewModel.cookbooks.collectAsStateWithLifecycle()
     val filters by viewModel.filters.collectAsStateWithLifecycle()
     val tagOptions by viewModel.tagOptions.collectAsStateWithLifecycle()
+    val categoryOptions by viewModel.categoryOptions.collectAsStateWithLifecycle()
     val cookbookOptions by viewModel.cookbookOptions.collectAsStateWithLifecycle()
     val sort by viewModel.sort.collectAsStateWithLifecycle()
     val gridState = rememberLazyGridState()
@@ -254,9 +256,9 @@ fun RecipesScreen(
                         onRemove = { viewModel.toggleMealType(key) },
                     )
                 }
-                items(RecipeCategories.KEYS.filter { it in filters.categories }, key = { "filter-cat-$it" }) { key ->
+                items(RecipeCategories.allKeys().filter { it in filters.categories }, key = { "filter-cat-$it" }) { key ->
                     ActiveFilterChip(
-                        label = stringResource(RecipeCategories.labelRes(key)),
+                        label = categoryLabel(key),
                         onRemove = { viewModel.toggleCategory(key) },
                     )
                 }
@@ -369,6 +371,7 @@ fun RecipesScreen(
     if (showFilterSheet) {
         FilterSheet(
             filters = filters,
+            categories = categoryOptions,
             cookbooks = cookbookOptions,
             tags = tagOptions,
             sort = sort,
@@ -646,6 +649,7 @@ private fun ActiveFilterChip(label: String, onRemove: () -> Unit) {
 @Composable
 private fun FilterSheet(
     filters: RecipeFilters,
+    categories: List<FacetOption>,
     cookbooks: List<FacetOption>,
     tags: List<FacetOption>,
     sort: RecipeSort,
@@ -717,19 +721,32 @@ private fun FilterSheet(
                 }
             }
 
-            Text(
-                stringResource(R.string.review_category),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = Spacing.md),
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                RecipeCategories.KEYS.forEach { key ->
-                    FilterChip(
-                        selected = key in filters.categories,
-                        onClick = { onToggleCategory(key) },
-                        label = { Text(stringResource(RecipeCategories.labelRes(key))) },
-                    )
+            if (categories.isNotEmpty() || filters.categories.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.review_category),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = Spacing.md),
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    categories.forEach { option ->
+                        FilterChip(
+                            selected = option.key in filters.categories,
+                            onClick = { onToggleCategory(option.key) },
+                            label = { Text(option.label) },
+                        )
+                    }
+                    // A selection whose category no longer exists (all its recipes were
+                    // re-tagged or deleted) stays reachable so it can be switched off.
+                    filters.categories
+                        .filter { key -> categories.none { it.key == key } }
+                        .forEach { key ->
+                            FilterChip(
+                                selected = true,
+                                onClick = { onToggleCategory(key) },
+                                label = { Text(categoryLabel(key)) },
+                            )
+                        }
                 }
             }
 

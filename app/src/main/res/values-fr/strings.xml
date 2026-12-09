@@ -740,6 +740,33 @@
     <string name="ingredient_decrease">Un de moins</string>
     <string name="ingredient_increase">Un de plus</string>
 
+    <!-- Catégories de recettes du foyer -->
+    <string name="recipe_categories_title">Catégories de recettes</string>
+    <string name="recipe_categories_intro">Les huit catégories intégrées restent inchangées — l\'import, l\'IA et le planificateur s\'appuient dessus. Ajoutez les vôtres pour tout le foyer ; elles se synchronisent sur chaque appareil.</string>
+    <string name="recipe_categories_builtin">Intégrée</string>
+    <string name="recipe_categories_empty">Aucune catégorie personnelle pour l\'instant</string>
+    <string name="recipe_categories_add">Ajouter une catégorie</string>
+    <string name="recipe_categories_rename">Renommer la catégorie</string>
+    <string name="recipe_categories_name">Nom</string>
+    <string name="recipe_categories_duplicate">Ce nom est déjà utilisé</string>
+    <string name="recipe_categories_delete">Supprimer la catégorie</string>
+    <string name="recipe_categories_delete_title">Supprimer la catégorie ?</string>
+    <string name="recipe_categories_delete_text">« %1$s » disparaît des sélecteurs et est retirée de toutes les recettes qui l\'utilisent. La suppression est synchronisée avec tout le foyer.</string>
+    <string name="recipe_categories_delete_confirm">Supprimer</string>
+    <string name="recipe_categories_count">Perso : %1$d</string>
+    <string name="settings_recipe_categories_hint">Vos propres catégories pour la famille</string>
+
+    <!-- Réseaux autorisés pour la synchronisation -->
+    <string name="settings_sync_networks">Réseaux de synchronisation</string>
+    <string name="settings_sync_networks_any">Tout réseau Wi-Fi</string>
+    <string name="settings_sync_networks_count">Réseaux : %1$d</string>
+    <string name="sync_networks_intro">La synchronisation ne se lance que dans ces réseaux. Tant que la liste est vide, elle se lance sur tout Wi-Fi. Un réseau est reconnu par l\'adresse du routeur : autorisez-le pendant que vous y êtes.</string>
+    <string name="sync_networks_current">Actuellement : %1$s</string>
+    <string name="sync_networks_no_current">Pas de Wi-Fi pour l\'instant</string>
+    <string name="sync_networks_allow_current">Autoriser ce réseau</string>
+    <string name="sync_networks_any_hint">Tous les réseaux sont autorisés. Ajoutez votre réseau domestique pour éviter toute synchronisation sur un réseau étranger.</string>
+    <string name="sync_networks_remove">Retirer le réseau</string>
+
     <!-- Mise à jour depuis les propres releases GitHub -->
     <string name="settings_update_check">Rechercher des mises à jour</string>
     <string name="settings_update_subtitle">Version installée %1$s</string>
