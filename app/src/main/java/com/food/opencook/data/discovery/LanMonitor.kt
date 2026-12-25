@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import java.net.Inet4Address
 import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -103,10 +104,18 @@ class LanMonitor @Inject constructor(
                 return@mapNotNull null
             }
             val link = cm.getLinkProperties(network) ?: return@mapNotNull null
-            val prefix = link.linkAddresses.firstOrNull()?.prefixLength ?: return@mapNotNull null
-            val gateway = link.routes.firstOrNull { it.isDefaultRoute }?.gateway?.hostAddress
-                ?: link.dhcpServerAddress?.hostAddress ?: return@mapNotNull null
-            "$gateway/$prefix"
+            // Phones usually list the IPv6 address first; pairing that /64 prefix with the
+            // IPv4 gateway produced "192.168.1.1/64". Prefer the IPv4 pair (the household
+            // LAN), fall back to whatever single address the link has.
+            val v4 = link.linkAddresses.firstOrNull { it.address is Inet4Address }
+            val chosen = v4 ?: link.linkAddresses.firstOrNull() ?: return@mapNotNull null
+            val gateway = when {
+                v4 != null -> link.routes
+                    .firstOrNull { it.isDefaultRoute && it.gateway is Inet4Address }?.gateway
+                    ?: link.dhcpServerAddress
+                else -> link.routes.firstOrNull { it.isDefaultRoute }?.gateway
+            } ?: return@mapNotNull null
+            "${gateway.hostAddress}/${chosen.prefixLength}"
         }.toSet()
     }
 
